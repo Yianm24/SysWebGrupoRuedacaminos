@@ -30,7 +30,7 @@ switch ($solicitud) {
             exit();
         } */
         $datosAjax = json_decode(json_encode($_POST['datos']),true);
-        $resultado = $vehiculo->regDatosVehiculo([$datosAjax['cod_vehiculo'],$datosAjax['placa'],$datosAjax['color'],$datosAjax['anio'],$datosAjax['anchura'],$datosAjax['altura'],$datosAjax['peso_max'],$datosAjax['modelo']]);
+        $resultado = $vehiculo->actDatosVehiculo([$datosAjax['cod_vehiculo'],$datosAjax['placa'],$datosAjax['color'],$datosAjax['anio'],$datosAjax['anchura'],$datosAjax['altura'],$datosAjax['peso_max'],$datosAjax['modelo']]);
         echo $resultado;
         exit();
                 

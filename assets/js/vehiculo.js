@@ -11,14 +11,9 @@ $(document).ready(function () {
             AccionModal(boton);
         });
         $(modal).on('click','button[name=tipoSolicitud]',function(evento){
-            evento.preventDefault();
+        evento.preventDefault();
 
-            $('.modal input').removeClass('is-valid');
-        $('.modal input').removeClass('is-invalid');
-        $('.modal input').val('');
-        $('.modal .mensaje-error').hide().text('');
-        this.prop('disabled', true);
-            datos = {
+           const datos = {
                 cod_vehiculo:$('#cod_vehiculo').val(),
                 placa: $('#placa').val(),
                 color: $('#color').val(),
@@ -32,7 +27,12 @@ $(document).ready(function () {
             objModal = bootstrap.Modal.getInstance(modal) ?? '';
 
             ajaxEnvioDatosGlobal('vehiculo',$(this).val(),dibujarTabla,objDatatable,datos,objModal,this)
-           
+            
+            $('.modal input').removeClass('is-valid');
+        $('.modal input').removeClass('is-invalid');
+        $('.modal input').val('');
+        $('.modal .mensaje-error').hide().text('');
+        $(this).prop('disabled', true);
         })
 
     }

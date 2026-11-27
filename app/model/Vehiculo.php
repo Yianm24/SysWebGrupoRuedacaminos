@@ -132,8 +132,6 @@ class Vehiculo extends Conexion
 
     private function actualizarVehiculo()
     {
-        echo $this->cod_modelo;
-        exit();
         try {
             $sentencia = "UPDATE `vehiculo` SET placa = ?, color = ?, anio = ?, anchura = ?, altura = ?, peso_max = ?, cod_modelo = ? WHERE cod_vehiculo = ?";
             $update = $this->conexion->prepare($sentencia);
