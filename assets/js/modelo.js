@@ -46,7 +46,7 @@ $(document).ready(function () {
       reverseButtons: true
     }).then((result) => {
       if (result.isConfirmed) {
-        if (codvehiculo == null) {
+        if (codmodelo == null) {
           Swal.fire({
             title: "¡Operacion Abortada!",
             text: "El campo donde se guardaba el codigo ha sido borrado.",
