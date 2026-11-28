@@ -7,8 +7,6 @@ use App\Model\Estado;
 $estado = new Estado();
 $solicitud = $_POST['tipoSolicitud'] ?? '';
 
-$registros = $estado->obt_RegistrosEstado();
-
 switch ($solicitud) {
     case 'registrar':
 
@@ -37,6 +35,7 @@ switch ($solicitud) {
 
     case 'consultar':
 
+        $registros = $estado->obt_RegistrosEstado();
         echo $registros;
         exit();
         break;

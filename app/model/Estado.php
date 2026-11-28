@@ -23,7 +23,6 @@ class Estado extends Conexion
         $sentencia = "SELECT COUNT(*) FROM Estado WHERE nombre = ? AND estado = 1;";
         $count = $this->conexion->prepare($sentencia);
         $count->bindValue(1, $nombre);
-
         $count->execute();
         return $count->fetchColumn() > 0;
     }
@@ -38,7 +37,7 @@ class Estado extends Conexion
             $registros = json_encode($consulta->fetchAll(\PDO::FETCH_ASSOC));
             return $registros;
         } catch (\PDOException $e) {
-            echo "Error al obtener los registros de unidad de medida: " . $e->getMessage();
+            echo "Error al obtener los registros de estado: " . $e->getMessage();
             return [];
         }
     }
