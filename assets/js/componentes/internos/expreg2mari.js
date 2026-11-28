@@ -20,8 +20,19 @@ $(document).ready(function () {
             mensaje: "Solo ingresar números"
         },
         {
+            id: "numeros-cuatro",
+            expresion: /^\d{4}$/,
+            permitir: /^\d$/,
+            mensaje: "Solo ingresar números"
+        },
+        {
             id: "numeros-decimales",
             expresion: /^[0-9]+([.,][0-9]+)*$/,
+            mensaje: "Solo ingresar números, puede incluir separadores de miles y decimales"
+        },
+        {
+            id: "numeros-decimales-rango",
+            expresion: /^[0-9]{1,3}([.,][0-9]{1,2})?$/,
             mensaje: "Solo ingresar números, puede incluir separadores de miles y decimales"
         },
         {

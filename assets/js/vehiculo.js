@@ -1,7 +1,7 @@
 $(document).ready(function () {
     const objDatatable = instanciarDatatableGlobal('#tablaVehiculo');
-    dibujarTabla (objDatatable);
-    
+    dibujarTabla(objDatatable);
+
     const modal = $('#modalVehiculo');
 
     if (modal) {
@@ -10,16 +10,11 @@ $(document).ready(function () {
             const boton = $(event.relatedTarget);
             AccionModal(boton);
         });
-        $(modal).on('click','button[name=tipoSolicitud]',function(evento){
+        $(modal).on('click', 'button[name=tipoSolicitud]', function (evento) {
             evento.preventDefault();
 
-            $('.modal input').removeClass('is-valid');
-        $('.modal input').removeClass('is-invalid');
-        $('.modal input').val('');
-        $('.modal .mensaje-error').hide().text('');
-        this.prop('disabled', true);
-            datos = {
-                cod_vehiculo:$('#cod_vehiculo').val(),
+            const datos = {
+                cod_vehiculo: $('#cod_vehiculo').val(),
                 placa: $('#placa').val(),
                 color: $('#color').val(),
                 modelo: $('#modelo').val(),
@@ -31,8 +26,13 @@ $(document).ready(function () {
             console.log(datos);
             objModal = bootstrap.Modal.getInstance(modal) ?? '';
 
-            ajaxEnvioDatosGlobal('vehiculo',$(this).val(),dibujarTabla,objDatatable,datos,objModal,this)
-           
+            ajaxEnvioDatosGlobal('vehiculo', $(this).val(), dibujarTabla, objDatatable, datos, objModal, this)
+
+            $('.modal input').removeClass('is-valid');
+            $('.modal input').removeClass('is-invalid');
+            $('.modal input').val('');
+            $('.modal .mensaje-error').hide().text('');
+            $(this).prop('disabled', true);
         })
 
     }
@@ -40,8 +40,8 @@ $(document).ready(function () {
     // Modal Eliminar (con delegación de eventos por si la tabla se recarga dinámicamente)
     $(document).on('click', '.btn-eliminar', function (event) {
         event.preventDefault();
-        const codvehiculo = $(this).data('cod-vehiculo');
-
+        const codvehiculo = $(this).data('cod-vehiculo') ?? null;
+        console.log(codvehiculo);
         const swalWithBootstrapButtons = Swal.mixin({
             customClass: {
                 confirmButton: "btn btn-success ms-2",
@@ -60,7 +60,16 @@ $(document).ready(function () {
             reverseButtons: true
         }).then((result) => {
             if (result.isConfirmed) {
-                ajaxEnvioDatosGlobal('vehiculo','eliminar',dibujarTabla,objDatatable,{cod_vehiculo:codvehiculo},null,null)
+                if (codvehiculo == null) {
+                    Swal.fire({
+                        title: "¡Operacion Abortada!",
+                        text: "El campo donde se guardaba el codigo ha sido borrado.",
+                        icon: "error"
+                    });
+                    return;
+                } else {
+                    ajaxEnvioDatosGlobal('vehiculo', 'eliminar', dibujarTabla, objDatatable, { cod_vehiculo: codvehiculo }, null, null)
+                }
             }
         });
     });
@@ -136,15 +145,15 @@ function AccionModal(boton) {
 
 }
 
-function dibujarTabla(objTabla){
+function dibujarTabla(objTabla) {
     const modulo = 'vehiculo';
-    ajaxConsultarGlobal(modulo, (response)=>{
+    ajaxConsultarGlobal(modulo, (response) => {
         objTabla.clear();
         const lista = Array.isArray(response.vehiculos) ? response.vehiculos : [];
         console.log(lista);
-        if(lista.length > 0){
-            $.each(lista, function (index, dato){
-                const botones =`
+        if (lista.length > 0) {
+            $.each(lista, function (index, dato) {
+                const botones = `
                 <button type="button" class="btn btn-link text-secondary p-0 m-0 align-baseline" title="Actualizar" data-bs-toggle="modal" data-bs-target="#modalVehiculo"
                     data-cod-vehiculo="${dato.cod_vehiculo}"
                     data-placa="${dato.placa}"
@@ -176,13 +185,13 @@ function dibujarTabla(objTabla){
                 ])
             })
         }
-    objTabla.draw();
-        
+        objTabla.draw();
+
         const modelos = Array.isArray(response.modelos) ? response.modelos : [];
         let opciones = '';
-        $.each(modelos, function(index,modelo){
-            opciones += `<option value="${modelo.cod_modelo}">${modelo.nombre}</option>`; 
+        $.each(modelos, function (index, modelo) {
+            opciones += `<option value="${modelo.cod_modelo}">${modelo.nombre}</option>`;
         })
-        $('#modelo').html(opciones);        
+        $('#modelo').html(opciones);
     })
 }

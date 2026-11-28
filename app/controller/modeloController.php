@@ -15,14 +15,10 @@ switch ($solicitud) {
             header("Location: ?url=modelo&status=exists");
             exit();
         } */
-
         $datosAjax = json_decode(json_encode($_POST['datos']),true);
-        $expRegDatos = [
-            'solo-letras' => $datosAjax['nombre_modelo'],
-            'solo-numeros' => $datosAjax['cod_marca']
-        ];
-        $resultado = $modelo->regDatosModelo([$datosAjax['nombre_modelo'],$datosAjax['cod_marca']],$expRegDatos);
+        $patronesAUsar = ['solo-letras','solo-numeros'];
         
+        $resultado = $modelo->regDatosModelo([$datosAjax['nombre_modelo'],$datosAjax['cod_marca']],$patronesAUsar);
         echo $resultado;
         exit();
                 
@@ -34,20 +30,16 @@ switch ($solicitud) {
             exit();
         } */
         $datosAjax = json_decode(json_encode($_POST['datos']),true);
-         /* $expRegDatos = [
-            'solo-numeros' => $datosAjax['cod_modelo'],
-            'solo-letras' => $datosAjax['nombre_modelo'],
-            'solo-numeros' => $datosAjax['cod_marca']
-        ];   */
-        $resultado = $modelo->actDatosModelo([$datosAjax['cod_modelo'],$datosAjax['nombre_modelo'],$datosAjax['cod_marca']]);
+        $patronesAUsar = ['solo-numeros','solo-letras','solo-numeros'];  
+        $resultado = $modelo->actDatosModelo([$datosAjax['cod_modelo'],$datosAjax['nombre_modelo'],$datosAjax['cod_marca']],$patronesAUsar);
         
         echo $resultado;
         exit();
             
     break;
     case 'eliminar':
-     
-        $resultado = $modelo->elmDatosModelo([$_POST['datos']['cod_modelo']]);
+        $patronesAUsar = ['solo-numeros'];
+        $resultado = $modelo->elmDatosModelo([$_POST['datos']['cod_modelo']],$patronesAUsar);
         
         echo $resultado;
         exit();
@@ -59,10 +51,6 @@ switch ($solicitud) {
     break;
 }
 
-
-//$registros = $modelo->obt_RegistrosModelo();
-$marcasRegistros = $marca->obt_RegistrosMarcaOld();
-// app/controller/unidadesmedidaController.php
 include 'app/view/layout/header.php';
 include 'app/view/modelo/modeloView.php';
 include 'app/view/layout/footer.php';

@@ -14,10 +14,8 @@ switch ($solicitud) {
             exit();
         } */
         $datosAjax = json_decode(json_encode($_POST['datos']),true);
-        $expRegDatos = [
-            'solo-letras' => $datosAjax['nombre_marca']
-        ];
-        $resultado = $marca->regDatosMarca([$datosAjax['nombre_marca']],$expRegDatos);
+        $patronesAUsar = ['solo-letras'];
+        $resultado = $marca->regDatosMarca([$datosAjax['nombre_marca']],$patronesAUsar);
 
         echo $resultado;
         exit();
@@ -29,20 +27,15 @@ switch ($solicitud) {
             exit();
         } */
         $datosAjax = json_decode(json_encode($_POST['datos']),true);
-        $expRegDatos = [
-            'solo-numeros' => $datosAjax['cod_marca'],
-            'solo-letras' => $datosAjax['nombre_marca']
-        ];
-        $resultado = $marca->actMarca([$datosAjax['cod_marca'],$datosAjax['nombre_marca']],$expRegDatos);
+        $patronesAUsar = ['solo-numeros','solo-letras'];
+        $resultado = $marca->actMarca([$datosAjax['cod_marca'],$datosAjax['nombre_marca']],$patronesAUsar);
 
         echo $resultado;
         exit();
         break;
     case 'eliminar':
-        $expRegDatos = [
-            'solo-numeros' => $_POST['datos']['cod_marca']
-        ];
-        $resultado = $marca->elmDatosMarca([$_POST['datos']['cod_marca']],$expRegDatos);
+        $patronesAUsar = ['solo-numeros'];
+        $resultado = $marca->elmDatosMarca([$_POST['datos']['cod_marca']],$patronesAUsar);
         
         echo $resultado;
         exit();        

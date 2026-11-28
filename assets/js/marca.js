@@ -12,15 +12,15 @@ $(document).ready(function () {
     });
     $(modal).on("click", "button[name='tipoSolicitud']", function (event) {
       event.preventDefault();
-      const datos ={
+      const datos = {
         cod_marca: $("#cod-marca").val(),
         nombre_marca: $("#nombre_marca").val()
       }
-      
-      const btnEnviar = this;
-      const objModal = bootstrap.Modal.getInstance(modal) ?? ''; 
 
-      ajaxEnvioDatosGlobal('marca',$(this).val(),dibujarTabla,objDatatable,datos,objModal,btnEnviar);
+      const btnEnviar = this;
+      const objModal = bootstrap.Modal.getInstance(modal) ?? '';
+
+      ajaxEnvioDatosGlobal('marca', $(this).val(), dibujarTabla, objDatatable, datos, objModal, btnEnviar);
     });
 
   };
@@ -28,7 +28,7 @@ $(document).ready(function () {
   $("#tablaMarca tbody").on("click", ".btn-eliminar", function (event) {
     event.preventDefault();
 
-    const codmarca = this.getAttribute("datos-cod-marca");
+    const codmarca = this.getAttribute("datos-cod-marca") ?? null;
 
     const swalWithBootstrapButtons = Swal.mixin({
       customClass: {
@@ -48,7 +48,16 @@ $(document).ready(function () {
       reverseButtons: true
     }).then((result) => {
       if (result.isConfirmed) {
-        ajaxEnvioDatosGlobal('marca','eliminar',dibujarTabla,objDatatable,{cod_marca:codmarca},null,null);
+        if (codmarca == null) {
+          Swal.fire({
+            title: "¡Operacion Abortada!",
+            text: "El campo donde se guardaba el codigo ha sido borrado.",
+            icon: "error"
+          });
+          return;
+        } else {
+          ajaxEnvioDatosGlobal('marca', 'eliminar', dibujarTabla, objDatatable, { cod_marca: codmarca }, null, null);
+        }
       }
     });
   });

@@ -35,18 +35,18 @@ class Marca extends Conexion
         return $count->fetchColumn() > 0;
     }
 
-    public function regDatosMarca(array $campos,array $validar)
+    public function regDatosMarca(array $campos, array $patrones)
     {
-        $resultadoTrait = $this->ExplorarDatos($validar);
-        if(is_string($resultadoTrait)){
-            return $resultadoTrait;
-        }else {
-            $resultadoTrait = $this->validarPost($campos); 
-            if (is_array($resultadoTrait)) {
-                $this->nombre = strtoupper($resultadoTrait[0]);
-                $this->estado = 1;
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
+        } else {
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
             } else {
-                return $resultadoTrait;
+                $this->nombre = strtoupper($datosLimpiados[0]);
+                $this->estado = 1;
             }
         }
         return $this->registrarMarca();
@@ -59,7 +59,7 @@ class Marca extends Conexion
 
             $insert = $this->conexion->prepare($sentencia);
             $insert->execute([$this->nombre, $this->estado]);
-            
+
             return json_encode(['status' => 'success', 'message' => 'Marca registrada correctamente.']);
         } catch (\PDOException $e) {
             return  json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
@@ -94,18 +94,18 @@ class Marca extends Conexion
         }
     }
 
-    public function actMarca(array $campos, array $validar)
+    public function actMarca(array $campos, array $patrones)
     {
-        $resultadoTrait = $this->ExplorarDatos($validar);
-        if(is_string($resultadoTrait)){
-            return $resultadoTrait;
-        }else{
-            $resultadoTrait = $this->validarPost($campos); 
-            if (is_array($resultadoTrait)) {
-                $this->cod_marca = $resultadoTrait[0];
-                $this->nombre = strtoupper($resultadoTrait[1]);
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
+        } else {
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
             } else {
-                return $resultadoTrait;
+                $this->cod_marca = $datosLimpiados[0];
+                $this->nombre = strtoupper($datosLimpiados[1]);
             }
         }
 
@@ -124,19 +124,18 @@ class Marca extends Conexion
         }
     }
 
-    public function elmDatosMarca(array $campos,$validar)
+    public function elmDatosMarca(array $campos, $patrones)
     {
-        $resultadoTrait = $this->ExplorarDatos($validar);
-        if(is_string($resultadoTrait)){
-            return $resultadoTrait;
-        }else {
-            $resultadoTrait = $this->validarPost($campos);
-            if (is_array($resultadoTrait)) {
-                
-                $this->cod_marca = $resultadoTrait[0];
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
+        } else {
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
             } else {
-                return $resultadoTrait;
-            }
+                $this->cod_marca = $datosLimpiados[0];
+            } 
         }
         return $this->eliminarMarca();
     }
