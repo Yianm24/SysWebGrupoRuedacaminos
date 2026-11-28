@@ -48,12 +48,12 @@ class Vehiculo extends Conexion
 
     public function regDatosVehiculo(array $campos, array $patrones)
     {
-        
+
         $datosLimpiados = $this->validarPost($campos);
         if (!is_array($datosLimpiados)) {
             return $datosLimpiados;
         } else {
-            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados ,$patrones);
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
             if (!is_bool($evaluacionDatos)) {
                 return $evaluacionDatos;
             } else {
@@ -119,20 +119,25 @@ class Vehiculo extends Conexion
             return [];
         }
     }
-    public function actDatosVehiculo(array $campos)
+    public function actDatosVehiculo(array $campos, array $patrones)
     {
-        $resultadoTrait = $this->validarPost($campos);
-        if (is_array($resultadoTrait)) {
-            $this->cod_vehiculo = $resultadoTrait[0];
-            $this->placa = strtoupper($resultadoTrait[1]);
-            $this->color = $this->formatearPalabra($resultadoTrait[2]);
-            $this->anio = $resultadoTrait[3];
-            $this->anchura = $resultadoTrait[4];
-            $this->altura = $resultadoTrait[5];
-            $this->peso_max = $resultadoTrait[6];
-            $this->cod_modelo = $resultadoTrait[7];
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
         } else {
-            return $resultadoTrait;
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+                $this->cod_vehiculo = $datosLimpiados[0];
+                $this->placa = strtoupper($datosLimpiados[1]);
+                $this->color = $this->formatearPalabra($datosLimpiados[2]);
+                $this->anio = $datosLimpiados[3];
+                $this->anchura = $datosLimpiados[4];
+                $this->altura = $datosLimpiados[5];
+                $this->peso_max = $datosLimpiados[6];
+                $this->cod_modelo = $datosLimpiados[7];
+            }
         }
 
         return $this->actualizarVehiculo();
@@ -160,13 +165,18 @@ class Vehiculo extends Conexion
         }
     }
 
-    public function elmDatosVehiculo(array $campos)
+    public function elmDatosVehiculo(array $campos, array $patrones)
     {
-        $resultadoTrait = $this->validarPost($campos);
-        if (is_array($resultadoTrait)) {
-            $this->cod_vehiculo = $resultadoTrait[0];
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
         } else {
-            return $resultadoTrait;
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+                $this->cod_vehiculo = $datosLimpiados[0];
+            }
         }
         return $this->eliminarVehiculo();
     }
