@@ -4,10 +4,12 @@ namespace App\Model;
 
 use App\Config\Conexion;
 use App\Traits\ValidadorTraitAjax;
+use App\Traits\ExpRegexTrait;
 
 class Vehiculo extends Conexion
 {
     use ValidadorTraitAjax;
+    use ExpRegexTrait;
     private $cod_vehiculo;
     private $placa;
     private $color;
@@ -44,20 +46,26 @@ class Vehiculo extends Conexion
         }
     }
 
-    public function regDatosVehiculo(array $campos)
+    public function regDatosVehiculo(array $campos, array $patrones)
     {
-        $resultadoTrait = $this->validarPost($campos);
-        if (is_array($resultadoTrait)) {
-            $this->placa = strtoupper($resultadoTrait[0]);
-            $this->color = $this->formatearPalabra($resultadoTrait[1]);
-            $this->anio = $resultadoTrait[2];
-            $this->anchura = $resultadoTrait[3];
-            $this->altura = $resultadoTrait[4];
-            $this->peso_max = $resultadoTrait[5];
-            $this->cod_modelo = $resultadoTrait[6];
-            $this->estado = 1;
+        
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
         } else {
-            return $resultadoTrait;
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados ,$patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+                $this->placa = strtoupper($datosLimpiados[0]);
+                $this->color = $this->formatearPalabra($datosLimpiados[1]);
+                $this->anio = $datosLimpiados[2];
+                $this->anchura = $datosLimpiados[3];
+                $this->altura = $datosLimpiados[4];
+                $this->peso_max = $datosLimpiados[5];
+                $this->cod_modelo = $datosLimpiados[6];
+                $this->estado = 1;
+            }
         }
 
         return $this->registrarVehiculo();

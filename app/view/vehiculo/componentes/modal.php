@@ -39,7 +39,7 @@
 
                                 <!-- Contenedor para el Input -->
                                 <div class="col-md-6 mb-3">
-                                    <input class="form-control input-evaluar solo-numeros" list="ano-options" id="anio" name="anio" placeholder="Año" required>
+                                    <input class="form-control input-evaluar numeros-cuatro" list="ano-options" id="anio" name="anio" placeholder="Año" required>
                                     <span class="mensaje-error"></span>
 
                                     <datalist id="ano-options">
@@ -60,9 +60,9 @@
                         <legend class="col-form-label col-sm-2 pt-0">Dimensiones:</legend>
                         <div class="col-md-12">
                             <div class="input-group">
-                                <input type="number" class="form-control input-evaluar solo-numeros" id="anchura" name="anchura" step="0.01" placeholder="Anchura (m)" required>
-                                <input type="number" class="form-control input-evaluar solo-numeros" id="altura" name="altura" step="0.01" placeholder="Altura (m)" required>
-                                <input type="number" class="form-control input-evaluar solo-numeros" id="peso_max" name="peso_max" step="0gi.01" placeholder="Peso máximo (kg)" required>
+                                <input type="number" class="form-control input-evaluar numeros-decimales-rango" id="anchura" name="anchura" step="0.01" placeholder="Anchura (m)" required>
+                                <input type="number" class="form-control input-evaluar numeros-decimales-rango" id="altura" name="altura" step="0.01" placeholder="Altura (m)" required>
+                                <input type="number" class="form-control input-evaluar numeros-decimales-rango" id="peso_max" name="peso_max" step="0gi.01" placeholder="Peso máximo (kg)" required>
                             </div>
                         </div>
                     </fieldset>
