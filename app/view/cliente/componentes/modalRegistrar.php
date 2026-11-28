@@ -14,17 +14,17 @@
                         <legend class="visually-hidden">Tipo de Persona</legend>
                         <div class="d-flex gap-4">
                             <div class="form-check">
-                                <input class="form-check-input" type="radio" name="tipo_persona_remitente" id="persona_natural" value="remitente_natural" checked>
+                                <input class="form-check-input" type="radio" name="tipo_persona" id="persona_natural" value="remitente_natural" checked>
                                 <label class="form-check-label" for="persona_natural">Persona Natural</label>
                             </div>
                             <div class="form-check">
-                                <input class="form-check-input" type="radio" name="tipo_persona_remitente" id="persona_juridica" value="remitente_juridico">
+                                <input class="form-check-input" type="radio" name="tipo_persona" id="persona_juridica" value="remitente_juridico">
                                 <label class="form-check-label" for="persona_juridica">Persona Jurídica</label>
                             </div>
                         </div>
                     </fieldset>
 
-                    <fieldset id="remitente_natural-fields">
+                    <fieldset id="cliente_natural-fields">
                         <legend class="visually-hidden">Datos de Persona Natural</legend>
                         <div class="row mb-3">
                             <div class="col-md-4 mb-3 mb-md-0">
@@ -48,7 +48,7 @@
                         </div>
                     </fieldset>
 
-                    <fieldset id="remitente_juridico-fields" class="d-none">
+                    <fieldset id="cliente_juridico-fields" class="d-none">
                         <legend class="visually-hidden">Datos de Persona Jurídica</legend>
                         <div class="row mb-3">
                             <div class="col-md-6 mb-3 mb-md-0">

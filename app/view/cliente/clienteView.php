@@ -10,8 +10,6 @@
 
             <?php
             require 'componentes/modalRegistrar.php';
-            require 'componentes/modalEditarNatural.php';
-            require 'componentes/modalEditarJuridico.php';
             ?>
 
             <section class="card shadow-sm border-0 pb-2">

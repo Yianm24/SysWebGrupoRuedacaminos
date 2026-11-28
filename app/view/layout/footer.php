@@ -27,6 +27,8 @@
 
                 <?php if ($moduloUrl !== 'envio'): ?>
                     <script src="assets/js/componentes/internos/expreg2mari.js"></script>
+                <?php else: ?>
+                    <script src="assets/js/componentes/internos/rulesValidateEnvio.js"></script>
                 <?php endif; ?>
                 
                 <script src="assets/js/componentes/internos/busqueda.js"></script>
@@ -38,9 +40,6 @@
 
                 <script src="assets/js/<?= htmlspecialchars($moduloUrl, ENT_QUOTES, 'UTF-8') ?>.js"></script>
 
-                <?php if ($moduloUrl === 'envio'): ?>
-                    <script src="assets/js/componentes/internos/rulesValidateEnvio.js"></script>
-                <?php endif; ?>
                 </body>
 
                 </html>

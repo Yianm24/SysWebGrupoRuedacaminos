@@ -3,10 +3,12 @@
 namespace App\Model;
 
 use App\Config\Conexion;
+use App\Traits\ValidadorTraitAjax;
 
 class Cliente extends Conexion
 {
 
+    use ValidadorTraitAjax;
     private $cod_cliente;
     private $doc_identidad;
     private $razon_social;
@@ -23,26 +25,41 @@ class Cliente extends Conexion
     }
 
 
-    public function verificarClienteExiste($doc_identidad)
+    public function verificarClienteExiste($doc_identidad, $cod_cliente = null)
     {
-        $sentencia = "SELECT COUNT(*) FROM cliente WHERE doc_identidad = ? AND estado = 1";
-        $count = $this->conexion->prepare($sentencia);
-        $count->bindValue(1, $doc_identidad);
+        if ($cod_cliente !== null) {
+            $sentencia = "SELECT COUNT(*) FROM cliente WHERE doc_identidad = ? AND cod_cliente != ? AND estado = 1";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $doc_identidad);
+            $count->bindValue(2, $cod_cliente);
+        } else {
+            $sentencia = "SELECT COUNT(*) FROM cliente WHERE doc_identidad = ? AND estado = 1";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $doc_identidad);
+        }
         $count->execute();
         return $count->fetchColumn() > 0;
     }
 
-    public function regDatosCliente($doc_identidad, $razon_social, $apellido, $telefono, $email, $tipo_documento)
+    public function regDatosCliente(array $campos)
     {
+        $resultadoTrait = $this->validarPost($campos);
 
-        $this->doc_identidad = $doc_identidad;
-        $this->razon_social = $razon_social;
-        $this->apellido = $apellido;
-        $this->telefono = $telefono;
-        $this->email = strtolower($email);
-        $this->tipo_documento = $tipo_documento;
-        $this->estado = 1;
+        if (is_array($resultadoTrait)) {
+            if ($this->verificarClienteExiste($resultadoTrait[0])) {
+                return json_encode(['status' => 'exists', 'message' => 'El cliente se encuentra registrado']);
+            }
 
+            $this->doc_identidad = $resultadoTrait[0];
+            $this->razon_social = $resultadoTrait[1];
+            $this->tipo_documento = $resultadoTrait[2];
+            $this->telefono = $resultadoTrait[3];
+            $this->email = strtolower($resultadoTrait[4]);
+            $this->apellido = $this->formatearPalabra($resultadoTrait[5]);
+            $this->estado = 1;
+        } else {
+            return $resultadoTrait;
+        }
         return $this->registrarCliente();
     }
 
@@ -59,25 +76,36 @@ class Cliente extends Conexion
             $insert->bindValue(5, $this->email);
             $insert->bindValue(6, $this->tipo_documento);
             $insert->bindValue(7, $this->estado);
+            $insert->execute();
 
-            $resultado = $insert->execute();
-
-            return $resultado;
+            return json_encode(['status' => 'success', 'message' => 'El Cliente ha sido registrado correctamente.']);
         } catch (\PDOException $e) {
-            return "<script>alert('Error al registrar al cliente: " . $e->getMessage() . "');</script>";
+            return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }
     }
 
 
-    public function editDatosCliente($cod_cliente, $doc_identidad, $razon_social, $apellido, $telefono, $email, $tipo_documento)
+    public function editDatosCliente(array $campos)
     {
-        $this->cod_cliente = $cod_cliente;
-        $this->doc_identidad = $doc_identidad;
-        $this->razon_social = $razon_social;
-        $this->apellido = $apellido;
-        $this->telefono = $telefono;
-        $this->email = $email;
-        $this->tipo_documento = $tipo_documento;
+        $resultadoTrait = $this->validarPost($campos);
+
+        if (is_array($resultadoTrait)) {
+
+            if ($this->verificarClienteExiste($resultadoTrait[1], $resultadoTrait[0])) {
+                return json_encode(['status' => 'exists', 'message' => 'El cliente se encuentra registrado']);
+            }
+
+            $this->cod_cliente = $resultadoTrait[0];
+            $this->doc_identidad = $resultadoTrait[1];
+            $this->razon_social = $resultadoTrait[2];
+            $this->tipo_documento = $resultadoTrait[3];
+            $this->telefono = $resultadoTrait[4];
+            $this->email = strtolower($resultadoTrait[5]);
+            $this->apellido = $this->formatearPalabra($resultadoTrait[6]);
+            $this->estado = 1;
+        } else {
+            return $resultadoTrait;
+        }
 
         return $this->editarCliente();
     }
@@ -95,30 +123,37 @@ class Cliente extends Conexion
             $update->bindValue(5, $this->email);
             $update->bindValue(6, $this->tipo_documento);
             $update->bindValue(7, $this->cod_cliente);
-
             $update->execute();
+            return json_encode(['status' => 'updated', 'message' => 'El Cliente ha sido editado correctamente.']);
         } catch (\PDOException $e) {
-            return "Error al editar el cliente: " . $e->getMessage();
+            return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }
     }
 
 
     public function obt_RegistrosClientes()
     {
-
         try {
             $sentencia = "SELECT * FROM cliente WHERE estado = 1";
             $select = $this->conexion->prepare($sentencia);
             $select->execute();
-            return $select->fetchAll(\PDO::FETCH_ASSOC);
+            $registros = json_encode($select->fetchAll(\PDO::FETCH_ASSOC));
+
+            return $registros;
         } catch (\PDOException $e) {
             return [];
         }
     }
 
-    public function elmDatosCliente(int $cod_cliente)
+    public function elmDatosCliente(array $campos)
     {
-        $this->cod_cliente = $cod_cliente;
+        $resultadoTrait = $this->validarPost($campos);
+
+        if (is_array($resultadoTrait)) {
+            $this->cod_cliente = $resultadoTrait[0];
+        } else {
+            return $resultadoTrait;
+        }
 
         return $this->eliminarCliente();
     }
@@ -130,9 +165,9 @@ class Cliente extends Conexion
             $delete = $this->conexion->prepare($sentencia);
             $delete->bindValue(1, $this->cod_cliente);
             $delete->execute();
-            return "Cliente eliminado exitosamente";
+            return json_encode(['status' => 'deleted', 'message' => 'El Cliente ha sido eliminado correctamente.']);
         } catch (\PDOException $e) {
-            return "Error al eliminar el cliente: " . $e->getMessage();
+            return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }
     }
 }
