@@ -27,7 +27,7 @@ $(document).ready(function () {
   $("#tablaModelo tbody").on("click", ".btn-eliminar", function (event) {
     event.preventDefault();
 
-    const codmodelo = this.getAttribute("datos-cod-modelo");
+    const codmodelo = this.getAttribute("datos-cod-modelo") ?? null;
     const swalWithBootstrapButtons = Swal.mixin({
       customClass: {
         confirmButton: "btn btn-success ms-2",
@@ -46,7 +46,16 @@ $(document).ready(function () {
       reverseButtons: true
     }).then((result) => {
       if (result.isConfirmed) {
-        ajaxEnvioDatosGlobal('modelo', 'eliminar', dibujarTabla, objDatatable, { cod_modelo: codmodelo }, null, null);
+        if (codvehiculo == null) {
+          Swal.fire({
+            title: "¡Operacion Abortada!",
+            text: "El campo donde se guardaba el codigo ha sido borrado.",
+            icon: "error"
+          });
+          return;
+        } else {
+          ajaxEnvioDatosGlobal('modelo', 'eliminar', dibujarTabla, objDatatable, { cod_modelo: codmodelo }, null, null);
+        }
       }
     });
   });
@@ -85,13 +94,13 @@ function dibujarTabla(objTabla) {
       });
     }
     objTabla.draw();
-     
+
     const marcas = Array.isArray(response.marcas) ? response.marcas : [];
     let opciones = '';
-    $.each(marcas, function(index,marca){
-        opciones += `<option value="${marca.cod_marca}">${marca.nombre}</option>`; 
+    $.each(marcas, function (index, marca) {
+      opciones += `<option value="${marca.cod_marca}">${marca.nombre}</option>`;
     })
-    $('#marca').html(opciones);   
+    $('#marca').html(opciones);
   })
 }
 
