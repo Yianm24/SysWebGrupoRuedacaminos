@@ -8,8 +8,8 @@ use App\Traits\ExpRegexTrait;
 
 class Modelo extends Conexion
 {
-use ValidadorTraitAjax;
-use ExpRegexTrait;
+    use ValidadorTraitAjax;
+    use ExpRegexTrait;
 
     private $cod_modelo;
     private $nombre;
@@ -39,19 +39,19 @@ use ExpRegexTrait;
         return $count->fetchColumn() > 0;
     }
 
-    public function regDatosModelo(array $campos, array $validar)
+    public function regDatosModelo(array $campos, array $patrones)
     {
-        $resultadoTrait = $this->ExplorarDatos($validar);
-        if(is_string($resultadoTrait)){
-            return $resultadoTrait;
-        }else{
-            $resultadoTrait = $this->validarPost($campos);
-            if(is_array($resultadoTrait)){
-            $this->nombre =strtoupper($resultadoTrait[0]);
-            $this->marca = $resultadoTrait[1];
-            $this->estado = 1;
-            }else{
-                return $resultadoTrait;
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
+        } else {
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+                $this->nombre = strtoupper($datosLimpiados[0]);
+                $this->marca = $datosLimpiados[1];
+                $this->estado = 1;
             }
         }
         return $this->registrarModelo();
@@ -63,7 +63,7 @@ use ExpRegexTrait;
             $sentencia = "INSERT INTO modelo (nombre,cod_marca,estado) VALUES (?, ?, ?)";
 
             $insert = $this->conexion->prepare($sentencia);
-            $insert->execute([$this->nombre,$this->marca,$this->estado]);
+            $insert->execute([$this->nombre, $this->marca, $this->estado]);
 
             return json_encode(['status' => 'success', 'message' => 'El Modelo ha sido registrado correctamente.']);
         } catch (\PDOException $e) {
@@ -92,21 +92,27 @@ use ExpRegexTrait;
             $select->execute();
             $marcas = $select->fetchAll(\PDO::FETCH_ASSOC);
 
-            return json_encode(['modelos' => $modelos,'marcas' => $marcas]);
+            return json_encode(['modelos' => $modelos, 'marcas' => $marcas]);
         } catch (\PDOException $e) {
             return [];
         }
     }
 
-    public function actDatosModelo(array $campos)
+    public function actDatosModelo(array $campos, array $patrones)
     {
-        $resultadoTrait = $this->validarPost($campos); 
-        if(is_array($resultadoTrait)){    
-            $this->cod_modelo = $resultadoTrait[0];
-            $this->nombre =strtoupper($resultadoTrait[1]);
-            $this->marca = $resultadoTrait[2];
-        }else{
-            return $resultadoTrait;
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
+        } else {
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+
+                $this->cod_modelo = $datosLimpiados[0];
+                $this->nombre = strtoupper($datosLimpiados[1]);
+                $this->marca = $datosLimpiados[2];
+            }
         }
 
         return $this->actualizarModelo();
@@ -119,7 +125,7 @@ use ExpRegexTrait;
             $sentencia = "UPDATE `modelo` SET nombre = ?, cod_marca = ? WHERE cod_modelo = ?";
 
             $update = $this->conexion->prepare($sentencia);
-            $update->execute([$this->nombre,$this->marca,$this->cod_modelo]);
+            $update->execute([$this->nombre, $this->marca, $this->cod_modelo]);
 
             return json_encode(['status' => 'updated', 'message' => 'El Modelo ha sido actualizado correctamente.']);
         } catch (\PDOException $e) {
@@ -128,13 +134,18 @@ use ExpRegexTrait;
     }
 
 
-    public function elmDatosModelo(array $campos)
+    public function elmDatosModelo(array $campos, array $patrones)
     {
-        $resultadoTrait = $this->validarPost($campos); 
-        if(is_array($resultadoTrait)){
-            $this->cod_modelo = $resultadoTrait[0];
-        }else{
-            return $resultadoTrait;
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
+        } else {
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+                $this->cod_modelo = $datosLimpiados[0];
+            }
         }
 
         return $this->eliminarModelo();
@@ -144,7 +155,7 @@ use ExpRegexTrait;
     {
         try {
             $sentencia = "UPDATE `modelo` SET estado = 0 WHERE cod_modelo = ?";
-            
+
             $delete = $this->conexion->prepare($sentencia);
             $delete->execute([$this->cod_modelo]);
 
