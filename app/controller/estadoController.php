@@ -12,7 +12,8 @@ switch ($solicitud) {
 
         $datosAjax = json_decode(json_encode($_POST['datos']), true);
 
-        $resultado = $estado->regDatosEstado([$datosAjax['nombre_estado']]);
+        $patronesAUsar = ['solo-letras'];
+        $resultado = $estado->regDatosEstado([$datosAjax['nombre_estado']], $patronesAUsar);
         echo $resultado;
         exit();
 
@@ -21,9 +22,10 @@ switch ($solicitud) {
 
         $datosAjax = json_decode(json_encode($_POST['datos']), true);
 
-        $resultado = $estado->actDatosEstado([$datosAjax['cod_estado'], $datosAjax['nombre_estado']]);
+        $patronesAUsar = ['solo-letras','solo-numeros'];
+        $resultado = $estado->actDatosEstado([$datosAjax['nombre_estado'],$datosAjax['cod_estado']],$patronesAUsar);
         echo $resultado;
-        exit();   
+        exit();
         break;
     case 'eliminar':
 
