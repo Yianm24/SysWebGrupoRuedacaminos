@@ -4,10 +4,11 @@ namespace App\Model;
 
 use App\Config\Conexion;
 use App\Traits\ValidadorTraitAjax;
+use App\Traits\ExpRegexTrait;
 
 class Municipio extends Conexion
 {
-
+    use ExpRegexTrait;
     use ValidadorTraitAjax;
 
     private $cod_municipio;
@@ -22,13 +23,24 @@ class Municipio extends Conexion
         parent::__construct();
     }
 
-    private function verificarMunicipioDuplicado($nombre, $cod_estado)
+    private function verificarMunicipioDuplicado($nombre, $cod_estado, $cod_municipio = null)
     {
-        $this->formatearPalabra($nombre);
-        $sentencia = "SELECT COUNT(*) FROM municipio WHERE nombre = ? AND cod_estado = ?";
-        $count = $this->conexion->prepare($sentencia);
-        $count->bindValue(1, $nombre);
-        $count->bindValue(2, $cod_estado);
+
+
+        if ($cod_estado !== null) {
+            $this->formatearPalabra($nombre);
+            $sentencia = "SELECT COUNT(*) FROM municipio WHERE nombre = ? AND cod_estado = ? AND cod_municipio != ? AND estado=1";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $nombre);
+            $count->bindValue(2, $cod_estado);
+            $count->bindValue(3, $cod_municipio);
+        } else {
+            $this->formatearPalabra($nombre);
+            $sentencia = "SELECT COUNT(*) FROM municipio WHERE nombre = ? AND cod_estado = ? AND estado=1";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $nombre);
+            $count->bindValue(2, $cod_estado);
+        }
         $count->execute();
         return $count->fetchColumn() > 0;
     }
@@ -50,7 +62,7 @@ class Municipio extends Conexion
         $orderColumn      = $columnas[$orderColumnIndex] ?? 'est.nombre';
         $orderDir         = (isset($_POST['order'][0]['dir']) && strtoupper($_POST['order'][0]['dir']) === 'DESC') ? 'DESC' : 'ASC';
 
-            $sqlBase = " FROM municipio AS mun
+        $sqlBase = " FROM municipio AS mun
              INNER JOIN estado AS est ON mun.cod_estado = est.cod_estado
              WHERE mun.estado = 1";
 
@@ -113,7 +125,7 @@ class Municipio extends Conexion
                      </div>';
         }
         unset($datos);
-                return json_encode([
+        return json_encode([
             "draw"            => $draw,
             "recordsTotal"    => $recordsTotal,
             "recordsFiltered" => $recordsFiltered,
@@ -141,21 +153,24 @@ class Municipio extends Conexion
         }
     }
 
-    public function regDatosMunicipio(array $campos)
+    public function regDatosMunicipio(array $campos, array $patrones)
     {
-        $resultadoTrait = $this->validarPost($campos);
-
-        if ($this->verificarMunicipioDuplicado($this->formatearPalabra($resultadoTrait[0]), $resultadoTrait[1])) {
-            return json_encode(['status' => 'exists', 'message' => 'El Municipio se encuentra registrado']);
-        }
-
-        if (is_array($resultadoTrait)) {
-
-            $this->nombre = $this->formatearPalabra($resultadoTrait[0]);
-            $this->cod_estado = $resultadoTrait[1];
-            $this->estado = 1;
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
         } else {
-            return $resultadoTrait;
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+                if ($this->verificarMunicipioDuplicado($this->formatearPalabra($datosLimpiados[0]), $datosLimpiados[1])) {
+                    return json_encode(['status' => 'exists', 'message' => 'El Municipio se encuentra registrado']);
+                }
+
+                $this->nombre = $this->formatearPalabra($datosLimpiados[0]);
+                $this->cod_estado = $datosLimpiados[1];
+                $this->estado = 1;
+            }
         }
         return $this->registrarMunicipio();
     }
@@ -179,26 +194,28 @@ class Municipio extends Conexion
         }
     }
 
-    public function modDatosMunicipio(array $campos)
+    public function modDatosMunicipio(array $campos, array $patrones)
     {
-
-        $resultadoTrait = $this->validarPost($campos);
-
-        if ($this->verificarMunicipioDuplicado($this->formatearPalabra($resultadoTrait[1]), $resultadoTrait[2])) {
-            return json_encode(['status' => 'exists', 'message' => 'El Municipio se encuentra registrado']);
-        }
-
-        if (is_array($this->validarPost($resultadoTrait))) {
-
-            $this->cod_municipio = $resultadoTrait[0];
-            $this->nombre = $this->formatearPalabra($resultadoTrait[1]);
-            $this->cod_estado = $resultadoTrait[2];
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
         } else {
-            return $resultadoTrait;
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+
+                if ($this->verificarMunicipioDuplicado($this->formatearPalabra($datosLimpiados[0]), $datosLimpiados[1], $datosLimpiados[2])) {
+                    return json_encode(['status' => 'exists', 'message' => 'El Municipio se encuentra registrado']);
+                }
+
+                $this->nombre = $this->formatearPalabra($datosLimpiados[0]);
+                $this->cod_estado = $datosLimpiados[1];
+                $this->cod_municipio = $datosLimpiados[2];
+            }
         }
         return $this->modificarMunicipio();
     }
-
 
     private function modificarMunicipio()
     {

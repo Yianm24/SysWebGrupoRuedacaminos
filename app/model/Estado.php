@@ -4,10 +4,12 @@ namespace App\Model;
 
 use App\Config\Conexion;
 use App\Traits\ValidadorTraitAjax;
+use App\Traits\ExpRegexTrait;
 
 class Estado extends Conexion
 {
     use ValidadorTraitAjax;
+    use ExpRegexTrait;
 
     private $cod_estado;
     private $nombre;
@@ -18,11 +20,18 @@ class Estado extends Conexion
         parent::__construct();
     }
 
-    private function verificarEstadoDuplicado($nombre)
+    private function verificarEstadoDuplicado($nombre, $cod_estado = null)
     {
-        $sentencia = "SELECT COUNT(*) FROM Estado WHERE nombre = ? AND estado = 1;";
-        $count = $this->conexion->prepare($sentencia);
-        $count->bindValue(1, $nombre);
+        if ($cod_estado !== null) {
+            $sentencia = "SELECT COUNT(*) FROM Estado WHERE nombre = ? AND cod_estado != ? AND estado = 1;";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $nombre);
+            $count->bindValue(2, $cod_estado);
+        } else {
+            $sentencia = "SELECT COUNT(*) FROM Estado WHERE nombre = ? AND estado = 1;";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $nombre);
+        }
         $count->execute();
         return $count->fetchColumn() > 0;
     }
@@ -42,22 +51,24 @@ class Estado extends Conexion
         }
     }
 
-    public function regDatosEstado(array $campos)
+    public function regDatosEstado(array $campos, array $patrones)
     {
-        $resultadoTrait = $this->validarPost($campos);
 
-        // verifica si el estado se encuentra registrado anteriormente en la BD
-        if ($this->verificarEstadoDuplicado($this->formatearPalabra($resultadoTrait[0]))) {
-            return json_encode(['status' => 'exists', 'message' => 'El Estado se encuentra registrado']);
-        }
-
-        //verifica si lo retornado por el trait validador es un array con los datos del registro
-        if (is_array($resultadoTrait)) {
-
-            $this->nombre = $this->formatearPalabra($resultadoTrait[0]);
-            $this->estado = 1;
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
         } else {
-            return $resultadoTrait;
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+                if ($this->verificarEstadoDuplicado($this->formatearPalabra($datosLimpiados[0]))) {
+                    return json_encode(['status' => 'exists', 'message' => 'El Estado se encuentra registrado']);
+                }
+
+                $this->nombre = $this->formatearPalabra($datosLimpiados[0]);
+                $this->estado = 1;
+            }
         }
         return $this->registrarEstado();
     }
@@ -79,21 +90,23 @@ class Estado extends Conexion
         }
     }
 
-    public function actDatosEstado(array $campos)
+    public function actDatosEstado(array $campos, array $patrones)
     {
-        $resultadoTrait = $this->validarPost($campos);
-
-        if ($this->verificarEstadoDuplicado($this->formatearPalabra($resultadoTrait[1]))) {
-            return json_encode(['status' => 'exists', 'message' => 'El Estado se encuentra registrado']);
-        }
-
-
-        if (is_array($resultadoTrait)) {
-
-            $this->cod_estado = $resultadoTrait[0];
-            $this->nombre = $this->formatearPalabra($resultadoTrait[1]);
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
         } else {
-            return $resultadoTrait;
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+
+                if ($this->verificarEstadoDuplicado($this->formatearPalabra($datosLimpiados[0]),$datosLimpiados[1])) {
+                    return json_encode(['status' => 'exists', 'message' => 'El Estado se encuentra registrado']);
+                }
+                $this->nombre = $this->formatearPalabra($datosLimpiados[0]);
+                $this->cod_estado = $datosLimpiados[1];
+            }
         }
         return $this->actualizarEstado();
     }

@@ -13,7 +13,8 @@ switch ($solicitud) {
 
         $datosAjax = json_decode(json_encode($_POST['datos']), true);
 
-        $resultado = $municipio->regDatosMunicipio([$datosAjax['nombre_municipio'], $datosAjax['cod_estado']]);
+        $patronesAUsar = ['solo-letras', 'solo-numeros'];
+        $resultado = $municipio->regDatosMunicipio([$datosAjax['nombre_municipio'], $datosAjax['cod_estado']], $patronesAUsar);
 
         echo $resultado;
         exit();
@@ -21,7 +22,15 @@ switch ($solicitud) {
     case 'modificar':
         $datosAjax = json_decode(json_encode($_POST['datos']), true);
 
-        $resultado = $municipio->modDatosMunicipio([$datosAjax['cod_municipio'], $datosAjax['nombre_municipio'], $datosAjax['cod_estado']]);
+        $patronesAUsar = ['solo-letras', 'solo-numeros','solo-numeros'];
+        $resultado = $municipio->modDatosMunicipio(
+            [   
+                $datosAjax['nombre_municipio'],
+                $datosAjax['cod_estado'],
+                $datosAjax['cod_municipio']
+            ],
+            $patronesAUsar
+        );
         echo $resultado;
         exit();
         break;
