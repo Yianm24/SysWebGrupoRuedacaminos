@@ -13,14 +13,24 @@ switch ($solicitud) {
 
         $datosAjax = json_decode(json_encode($_POST['datos']), true);
 
-        $resultado = $metodo->regDatosMetodoPago([$datosAjax['nombre_metodopago'], $datosAjax['cod_moneda']]);
+        $patronesAUsar = ['solo-letras', 'solo-numeros'];
+        $resultado = $metodo->regDatosMetodoPago([$datosAjax['nombre_metodopago'], $datosAjax['cod_moneda']], $patr);
         echo $resultado;
         exit();
         break;
 
     case 'actualizar':
         $datosAjax = json_decode(json_encode($_POST['datos']), true);
-        $resultado = $metodo->actDatosMetodoPago([$datosAjax['cod_metodopago'], $datosAjax['nombre_metodopago'], $datosAjax['cod_moneda']]);
+        $patronesAUsar = ['solo-letras', 'solo-numeros', 'solo-numeros'];
+
+        $resultado = $metodo->actDatosMetodoPago(
+            [
+                $datosAjax['nombre_metodopago'],
+                $datosAjax['cod_moneda'],
+                $datosAjax['cod_metodopago']
+            ],
+            $patronesAUsar
+        );
         echo $resultado;
         exit();
         break;
