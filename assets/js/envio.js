@@ -8,9 +8,12 @@ $(document).ready(function () {
 
     const selectModal_dest = $('select#municipio_destino');
     const selectModal_desp = $('select#municipio_despacho');
+    const selectModal_precioK = $('select#precio_kilometraje');
 
-    dibujarSelect(selectModal_dest);
-    dibujarSelect(selectModal_desp);
+    dibujarSelectMuni(selectModal_dest);
+    dibujarSelectMuni(selectModal_desp);
+    dibujarSelectPrecioK(selectModal_precioK);
+
 
     if (modal) {
         modal.on('show.bs.modal', (event) => {
@@ -50,6 +53,7 @@ $(document).ready(function () {
                 descripcion: $("#descripcion").val(),
                 peso_total: $("#peso_total").val(),
                 kilometraje: $('input[name="kilometraje"]').val(),
+                cod_preciokilometraje: $('#precio_kilometraje').val(),
                 articuloFragil: articuloFragil,
                 despacho: despacho,
                 destino: destino,
@@ -91,10 +95,9 @@ $(document).ready(function () {
             if (result.isConfirmed) {
                 ajaxEnvioDatosGlobal('envio', 'eliminar', dibujarTabla, miTabla, { cod_envio: codenvio }, null, null);
             }
-        }); // <-- Fin de swalWithBootstrapButtons.fire().then()
-    }); // <-- Fin del click en .btn-eliminar
-
-}); // <-- Fin de $(document).ready()
+        });
+    });
+});
 
 function dibujarTabla(objTable) {
 
@@ -121,6 +124,7 @@ function dibujarTabla(objTable) {
                                  datos-municipio-destino="${dato.cod_municipio_destino ?? ''}"
                                  datos-direccion-destino="${dato.direccion_destino ?? ''}"
                                  datos-kilometraje="${dato.distancia_total ?? 0}"
+                                 datos-cod-preciokilometraje="${dato.cod_preciokilometraje ?? ''}"
                                  datos-monto-total="${dato.monto_total ?? 0}"
                                  datos-rem-tipo-doc="${dato.rem_tipo_doc ?? 'V'}"
                                  datos-rem-doc="${dato.rem_doc ?? ''}"
@@ -163,8 +167,50 @@ function dibujarTabla(objTable) {
     })
 }
 
+function dibujarSelectPrecioK(objtSelect) {
 
-function dibujarSelect(objtSelect) {
+
+    $.ajax({
+        url: 'index.php?url=kilometraje',
+        type: "POST",
+        dataType: "json",
+        data: {
+            tipoSolicitud: "consultar"
+        },
+        beforeSend: function () {
+            Swal.fire({
+                title: 'Procesando...',
+                text: 'Por favor espere un momento.',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    if (document.activeElement) document.activeElement.blur();
+                    Swal.showLoading();
+                }
+            });
+        }
+    })
+        .done(function (response) {
+            let opciones = "";
+            const data = response;
+            $.each(data, function (index, dato) {
+                opciones += `
+         <option value="${dato.cod_preciokilometraje}" data-tarifa="${dato.monto_tarifa}">${dato.monto_tarifa}</option>
+        `
+            })
+            $(objtSelect).html(opciones);
+
+        })
+        .fail(function (xhr, status, error) {
+            console.error("Error al cargar los datos:", error);
+            console.log("Respuesta cruda del servidor:", xhr.responseText);
+        })
+        .always(function () {
+            Swal.close();
+        })
+
+}
+
+function dibujarSelectMuni(objtSelect) {
 
     $.ajax({
         url: 'index.php?url=municipio',
@@ -229,6 +275,7 @@ function AccionModal(boton) {
     const selectMunicipioDestino = $('#municipio_destino');
     const inputDireccionDestino = $('#direccion_destino');
     const inputKilometraje = $('input#kilometraje');
+    const selectPrecioKilometraje = $('#precio_kilometraje');
     const inputPrecioHidden = $('#precio_envio_hidden');
     const spanPrecioEnvio = $('#precio_envio');
 
@@ -271,6 +318,7 @@ function AccionModal(boton) {
     selectMunicipioDestino.val("").prop('selectedIndex', 0);
     inputDireccionDestino.val("");
     inputKilometraje.val("");
+    selectPrecioKilometraje.prop('selectedIndex', 0);
     inputPrecioHidden.val("0");
     spanPrecioEnvio.text("0.00");
 
@@ -335,7 +383,16 @@ function AccionModal(boton) {
                 const municipio_destino = $(boton).attr('datos-municipio-destino');
                 const direccion_destino = $(boton).attr('datos-direccion-destino');
                 const kilometraje = parseFloat($(boton).attr('datos-kilometraje')) || 0;
-                const monto_total = parseFloat($(boton).attr('datos-monto-total')) || (kilometraje * 2.36);
+                const cod_preciokilometraje = $(boton).attr('datos-cod-preciokilometraje');
+
+                if (cod_preciokilometraje) {
+                    selectPrecioKilometraje.val(cod_preciokilometraje);
+                } else {
+                    selectPrecioKilometraje.prop('selectedIndex', 0);
+                }
+
+                const tarifaSeleccionada = parseFloat(selectPrecioKilometraje.find('option:selected').data('tarifa') ?? selectPrecioKilometraje.find('option:selected').text()) || 0;
+                const monto_total = parseFloat($(boton).attr('datos-monto-total')) || (kilometraje * tarifaSeleccionada);
 
                 const rem_tipo_doc = $(boton).attr('datos-rem-tipo-doc');
                 const rem_doc = $(boton).attr('datos-rem-doc');
@@ -509,13 +566,18 @@ function actualizarFormulario(tipoCliente) {
 }
 
 // Dar el precio de un envío en tiempo real
-$('input[name="kilometraje"]').on('input', function () {
-    const kilometraje = Math.max(0, parseFloat($(this).val()) || 0);
-    const costoEnvio = kilometraje * 2.36;
+function calcularPrecioEstimado() {
+    const kilometraje = Math.max(0, parseFloat($('input[name="kilometraje"]').val()) || 0);
+    const opcionSeleccionada = $('#precio_kilometraje option:selected');
+    const tarifa = parseFloat(opcionSeleccionada.data('tarifa') ?? opcionSeleccionada.text()) || 0;
+    const costoEnvio = kilometraje * tarifa;
 
     $('#formEnvio #precio_envio').text(costoEnvio.toFixed(2));
     $('#formEnvio #precio_envio_hidden').val(costoEnvio.toFixed(2));
-});
+}
+
+$('input[name="kilometraje"]').on('input', calcularPrecioEstimado);
+$('#precio_kilometraje').on('change', calcularPrecioEstimado);
 
 // 3. Asignamos el evento 'change' a ambos inputs radio con jQuery
 radioNaturalRem.on("change", () => actualizarFormulario("remitente"));
