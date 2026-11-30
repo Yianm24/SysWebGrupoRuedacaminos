@@ -411,23 +411,64 @@ $(document).ready(function () {
                 ? String(pagoEditandoActual.fecha)
                 : $("#fecha_pago").val();
 
-            const datosObj = {
-                cod_pago: $("#cod_pago").val() || '0',
-                cod_envio: $("#cod_envio").val(),
-                cod_detallepago: $("#cod_detallepago").val() || '0',
-                hora_original: $("#hora_original").val() || '',
-                fecha_pago: fechaAEnviar,
-                monto: $("#monto_dolares_oculto").val(),
-                monto_ingresado: getMontoNum().toFixed(2),
-                referencia: efectivoActivo ? '' : (($("#referencia").val() || '').trim()),
-                metodos: $("#metodos").val(),
-                cuentas: efectivoActivo ? '' : ($("#cuentas").val() || '')
+            const enviarPago = () => {
+                const datosObj = {
+                    cod_pago: $("#cod_pago").val() || '0',
+                    cod_envio: $("#cod_envio").val(),
+                    cod_detallepago: $("#cod_detallepago").val() || '0',
+                    hora_original: $("#hora_original").val() || '',
+                    fecha_pago: fechaAEnviar,
+                    monto: $("#monto_dolares_oculto").val(),
+                    monto_ingresado: getMontoNum().toFixed(2),
+                    referencia: efectivoActivo ? '' : (($("#referencia").val() || '').trim()),
+                    metodos: $("#metodos").val(),
+                    cuentas: efectivoActivo ? '' : ($("#cuentas").val() || '')
+                };
+
+                const objModal = bootstrap.Modal.getInstance(modalPago[0]) || new bootstrap.Modal(modalPago[0]);
+                ajaxEnvioDatosGlobal(moduloActual, solicitud, null, dataTable, datosObj, objModal, $btnSubmit);
             };
 
-            const objModal = bootstrap.Modal.getInstance(modalPago[0]) || new bootstrap.Modal(modalPago[0]);
-            ajaxEnvioDatosGlobal(moduloActual, solicitud, null, dataTable, datosObj, objModal, $btnSubmit);
-        }
-    });
+            if (solicitud === "registrar" || solicitud === "reembolsar") {
+                const mon = monedaSeleccionada();
+                const montoUsdCalc = parseFloat($("#monto_dolares_oculto").val()) || 0;
+                const faltaUsdEnVes = (mon === 'VES' && (!(parseFloat(tasasDelDia['USD']) > 0) || montoUsdCalc <= 0));
+                const faltaMoneda = (!['USD', 'VES'].includes(mon) && (!(parseFloat(tasasDelDia[mon]) > 0) || montoUsdCalc <= 0));
+
+                if (faltaUsdEnVes || faltaMoneda) {
+                    Swal.fire({
+                        title: "Tasa de cambio requerida",
+                        text: faltaUsdEnVes
+                            ? "Debe registrar la tasa de cambio de USD del día para convertir VES a dólares."
+                            : `Debe registrar la tasa de cambio de ${mon} del día antes de continuar.`,
+                        icon: "warning",
+                        didOpen: () => { if (document.activeElement) document.activeElement.blur(); }
+                    });
+                    return false;
+                }
+
+                if (mon === 'USDT') {
+                    const keyAvisoUsdt = `aviso_usdt_4h_${fechaAEnviar}`;
+                    const ahora = Date.now();
+                    const ultimoAviso = parseInt(localStorage.getItem(keyAvisoUsdt) || '0', 10);
+                    if (!ultimoAviso || (ahora - ultimoAviso) >= (4 * 3600 * 1000)) {
+                        localStorage.setItem(keyAvisoUsdt, String(ahora));
+                        Swal.fire({
+                            title: "Recomendación de tasa USDT",
+                            text: "Se recomienda actualizar la tasa de cambio de USDT cada 4 horas. Se permitirá continuar con la operación.",
+                            icon: "info",
+                            confirmButtonText: "Continuar",
+                            didOpen: () => { if (document.activeElement) document.activeElement.blur(); }
+                        }).then(() => {
+                            enviarPago();
+                        });
+                        return false;
+                    }
+                }
+            }
+            enviarPago();
+            }
+        });
 
     $('#monto_ingresado').on('keyup input autoNumeric:rawValueModified', function () {
         calcularRestante();

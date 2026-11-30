@@ -42,6 +42,22 @@ class CambioMoneda extends Conexion
     }
 
     public function verificarTasaDuplicada($cod_moneda, $fecha, $id_actual = null) {
+        $stmtMon = $this->conexion->prepare("SELECT UPPER(TRIM(abreviatura)) FROM moneda WHERE cod_moneda = ? LIMIT 1");
+        $stmtMon->execute([$cod_moneda]);
+        $abrev = (string)($stmtMon->fetchColumn() ?: '');
+
+        // con los USDT permitimos un nuevo registro cada 4 horas
+        if ($abrev === 'USDT' && ($id_actual === null || $id_actual === '')) {
+            $sqlUsdt = "SELECT COUNT(*) FROM cambio_moneda
+                        WHERE cod_moneda = ?
+                        AND estado = 1
+                        AND fecha >= DATE_SUB(NOW(), INTERVAL 4 HOUR)";
+            $stmtUsdt = $this->conexion->prepare($sqlUsdt);
+            $stmtUsdt->execute([$cod_moneda]);
+            return (int)$stmtUsdt->fetchColumn() > 0;
+        }
+
+        //resto de monedas se permite 1 registro diario
         if ($id_actual === null || $id_actual === '') {
             $sentencia = "SELECT COUNT(*) FROM cambio_moneda WHERE cod_moneda = ? AND DATE(fecha) = ?";
             $stmt = $this->conexion->prepare($sentencia);
