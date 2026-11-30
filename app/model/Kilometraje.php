@@ -18,9 +18,10 @@ class Kilometraje extends Conexion
         parent::__construct();
     }
 
-    public function obt_RegistrosKilometraje() {
+    public function obt_RegistrosKilometraje(bool $soloActivos = false) {
         try {
-            $sentencia = "SELECT * FROM precio_kilometraje ORDER BY estado DESC, cod_preciokilometraje DESC";
+            $where = $soloActivos ? " WHERE estado = 1 " : " ";
+            $sentencia = "SELECT * FROM precio_kilometraje" . $where . "ORDER BY estado DESC, cod_preciokilometraje DESC";
             $select = $this->conexion->prepare($sentencia);
             $select->execute();
             return $select->fetchAll(\PDO::FETCH_ASSOC);
