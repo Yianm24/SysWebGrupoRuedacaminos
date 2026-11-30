@@ -445,11 +445,11 @@ class Pago extends Conexion
         }
 
         foreach ([$montoUsd, $montoOriginal] as $montoVal) {
-            $val = $this->ExplorarDatos(['numeros-decimales' => $montoVal]);
+            $val = $this->ExplorarDatos([$montoVal], ['numeros-decimales']);
             if ($val !== true) return $val;
         }
 
-        $valMetodo = $this->ExplorarDatos(['solo-numeros' => $codMetodo]);
+        $valMetodo = $this->ExplorarDatos([$codMetodo], ['solo-numeros']);
         if ($valMetodo !== true) return $valMetodo;
 
         $stmtMet = $this->conexion->prepare("SELECT nombre FROM metodo_pago WHERE cod_metodo = ? AND estado = 1 LIMIT 1");
@@ -467,7 +467,7 @@ class Pago extends Conexion
             return json_encode(['status' => 'error', 'message' => 'Seleccione una cuenta destino.']);
         }
 
-        $valBanco = $this->ExplorarDatos(['solo-numeros' => $codBanco]);
+        $valBanco = $this->ExplorarDatos([$codBanco], ['solo-numeros']);
         if ($valBanco !== true) return $valBanco;
 
         $stmtBan = $this->conexion->prepare("SELECT nombre FROM banco WHERE cod_banco = ? AND estado = 1 LIMIT 1");
@@ -481,7 +481,7 @@ class Pago extends Conexion
             return json_encode(['status' => 'error', 'message' => 'La referencia es obligatoria.']);
         }
 
-        $valRef = $this->ExplorarDatos(['solo-numeros' => $refTrim]);
+        $valRef = $this->ExplorarDatos([$refTrim], ['solo-numeros']);
         if ($valRef !== true) return $valRef;
 
         return [
@@ -570,7 +570,7 @@ class Pago extends Conexion
 
         [$fecha, $montoUsd, $montoOriginal, $referencia, $codEnvio, $codMetodo, $codBanco] = $resultadoTrait;
 
-        $valEnv = $this->ExplorarDatos(['solo-numeros' => $codEnvio]);
+        $valEnv = $this->ExplorarDatos([$codEnvio], ['solo-numeros']);
         if ($valEnv !== true) return $valEnv;
 
         $stmtEnv = $this->conexion->prepare("SELECT monto_total, estado, estatus FROM envio WHERE cod_envio = ? LIMIT 1");
@@ -629,7 +629,7 @@ class Pago extends Conexion
 
         [$fecha, $montoUsd, $montoOriginal, $referencia, $codEnvio, $codMetodo, $codBanco] = $resultadoTrait;
 
-        $valEnv = $this->ExplorarDatos(['solo-numeros' => $codEnvio]);
+        $valEnv = $this->ExplorarDatos([$codEnvio], ['solo-numeros']);
         if ($valEnv !== true) return $valEnv;
 
         $stmtEnv = $this->conexion->prepare("SELECT estado, estatus FROM envio WHERE cod_envio = ? LIMIT 1");
@@ -681,7 +681,7 @@ class Pago extends Conexion
         [$codPago, $fecha, $montoUsd, $montoOriginal, $referencia, $codDetalle, $codMetodo, $codBanco] = $resultadoTrait;
 
         foreach ([$codPago, $codDetalle] as $idNum) {
-            $valId = $this->ExplorarDatos(['solo-numeros' => $idNum]);
+            $valId = $this->ExplorarDatos([$idNum], ['solo-numeros']);
             if ($valId !== true) return $valId;
         }
 
@@ -757,7 +757,7 @@ class Pago extends Conexion
             return $resultadoTrait;
         }
 
-        $valId = $this->ExplorarDatos(['solo-numeros' => $resultadoTrait[0]]);
+        $valId = $this->ExplorarDatos([$resultadoTrait[0]], ['solo-numeros']);
         if ($valId !== true) return $valId;
 
         $this->cod_pago = (int)$resultadoTrait[0];

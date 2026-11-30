@@ -160,12 +160,6 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 ajaxEnvioDatosGlobal('cargo', 'eliminar', ajaxConsultarCargo, dataTable, { cod_cargo: codCargo }, null, null);
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-                swalWithBootstrapButtons.fire({
-                    title: "Cancelado",
-                    text: "Eliminación del cargo cancelada.",
-                    icon: "error"
-                });
             }
         });
     });

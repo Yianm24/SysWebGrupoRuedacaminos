@@ -231,13 +231,6 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 ajaxEnvioDatosGlobal(moduloActual, 'eliminar', ajaxConsultarKilometraje, dataTable, { cod_preciokilometraje: idTarifa }, null, null);
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-                swalWithBootstrapButtons.fire({
-                    title: "Cancelado",
-                    text: "Eliminación cancelada.",
-                    icon: "error",
-                    didOpen: () => { if (document.activeElement) document.activeElement.blur(); }
-                });
             }
         });
     });

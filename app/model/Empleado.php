@@ -84,32 +84,32 @@ class Empleado extends Conexion
         if (strlen($cedula) < 7 || strlen($cedula) > 9) {
             return json_encode(['status' => 'error', 'message' => 'Longitud de cédula inválida.']);
         }
-        $valCedula = $this->ExplorarDatos(['solo-numeros' => $cedula]);
+        $valCedula = $this->ExplorarDatos([$cedula], ['solo-numeros']);
         if ($valCedula !== true) return $valCedula;
 
         if (strlen($nombre) < 3 || strlen($nombre) > 25) {
             return json_encode(['status' => 'error', 'message' => 'Longitud de nombre inválida.']);
         }
-        $valNombre = $this->ExplorarDatos(['solo-letras' => $nombre]);
+        $valNombre = $this->ExplorarDatos([$nombre], ['solo-letras']);
         if ($valNombre !== true) return $valNombre;
 
         if (strlen($apellido) < 3 || strlen($apellido) > 25) {
             return json_encode(['status' => 'error', 'message' => 'Longitud de apellido inválida.']);
         }
-        $valApellido = $this->ExplorarDatos(['solo-letras' => $apellido]);
+        $valApellido = $this->ExplorarDatos([$apellido], ['solo-letras']);
         if ($valApellido !== true) return $valApellido;
 
         if (strlen($telefono) != 11) {
             return json_encode(['status' => 'error', 'message' => 'El teléfono debe tener 11 dígitos.']);
         }
-        $valTelefono = $this->ExplorarDatos(['solo-numeros' => $telefono]);
+        $valTelefono = $this->ExplorarDatos([$telefono], ['solo-numeros']);
         if ($valTelefono !== true) return $valTelefono;
 
         if ($telEmergencia !== '') {
             if (strlen($telEmergencia) != 11) {
                 return json_encode(['status' => 'error', 'message' => 'El teléfono de emergencia debe tener 11 dígitos.']);
             }
-            $valEmergencia = $this->ExplorarDatos(['solo-numeros' => $telEmergencia]);
+            $valEmergencia = $this->ExplorarDatos([$telEmergencia], ['solo-numeros']);
             if ($valEmergencia !== true) return $valEmergencia;
         }
 

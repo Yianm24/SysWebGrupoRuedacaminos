@@ -358,13 +358,6 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 ajaxEnvioDatosGlobal('cambiomoneda', 'eliminar', null, tablaCambioDt, { cod_cambio: idCambio }, null, null);
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-                swalWithBootstrapButtons.fire({
-                    title: "Cancelado",
-                    text: "Eliminación cancelada.",
-                    icon: "error",
-                    didOpen: () => { if (document.activeElement) document.activeElement.blur(); }
-                });
             }
         });
     });
