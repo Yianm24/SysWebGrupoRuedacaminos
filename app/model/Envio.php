@@ -16,7 +16,6 @@ class Envio extends Conexion
     private $cod_envio;
     private $ancho, $alto, $peso_total, $descripcion;
     private $monto_total;
-    // private $cod_municipio_despacho, $cod_municipio_destino;
     private $ubicacion_despacho, $ubicacion_destino;
     private $fecha;
     private $cod_precio_kilometraje, $distancia_total;
