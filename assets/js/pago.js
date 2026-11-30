@@ -291,21 +291,21 @@ $(document).ready(function () {
 
                 if (envioAnulado) {
                     if (esAdmin && totalAbonado > 0 && !ultimoInactivo) {
-                        btnPrincipalHtml = `<button type="button" class="btn btn-link text-danger p-0 m-0 align-baseline btn-reembolsar" title="Reembolsar saldo abonado" data-accion="Reembolsar" data-envio="${dato.cod_envio}" data-totalabonado="${totalAbonado}"><i class="bi bi-arrow-counterclockwise"></i></button>`;
+                        btnPrincipalHtml = `<button type="button" class="btn btn-link text-danger p-0 m-0 align-baseline btn-reembolsar" title="Reembolsar" data-accion="Reembolsar" data-envio="${dato.cod_envio}" data-totalabonado="${totalAbonado}"><i class="bi bi-arrow-counterclockwise"></i></button>`;
                     }
                 } else if (!esCompletado && restante > 0) {
-                    btnPrincipalHtml = `<button type="button" class="btn btn-link text-success p-0 m-0 align-baseline btn-anadir-pago" title="Registrar pago o cuota" data-accion="Registrar" data-envio="${dato.cod_envio}" data-montorestante="${restante}" data-totalabonado="${totalAbonado}"><i class="bi bi-plus-circle"></i></button>`;
+                    btnPrincipalHtml = `<button type="button" class="btn btn-link text-success p-0 m-0 align-baseline btn-anadir-pago" title="Registrar" data-accion="Registrar" data-envio="${dato.cod_envio}" data-montorestante="${restante}" data-totalabonado="${totalAbonado}"><i class="bi bi-plus-circle"></i></button>`;
                 }
 
-                const btnLupitaHtml = `<button type="button" class="btn btn-link text-primary p-0 m-0 align-baseline btn-historial" title="Ver detalle e historial de pagos" data-bs-toggle="modal" data-bs-target="#modalHistorialPago" data-envio="${dato.cod_envio}"><i class="bi bi-search"></i></button>`;
+                const btnLupitaHtml = `<button type="button" class="btn btn-link text-primary p-0 m-0 align-baseline btn-historial" title="Historial" data-bs-toggle="modal" data-bs-target="#modalHistorialPago" data-envio="${dato.cod_envio}"><i class="bi bi-search"></i></button>`;
 
                 let crudAdminHtml = '';
                 if (esAdmin && tienePago) {
                     if (!envioAnulado && dato.ultimo_cod_pago) {
-                        crudAdminHtml += `<button type="button" class="btn btn-link text-secondary p-0 m-0 align-baseline btn-editar" title="Editar pagos del envío" data-accion="Editar" data-id="${dato.ultimo_cod_pago}" data-envio="${dato.cod_envio}" data-montototal="${montoTotal}" data-detalle="${dato.cod_detallepago || ''}" data-fecha="${dato.fecha || ''}" data-metodo="${dato.cod_metodopago || ''}" data-banco="${dato.cod_banco || ''}" data-monto="${ultimoAbonoUsd}" data-monto-original="${parseFloat(dato.monto_ingresado_original) || 0}" data-referencia="${dato.referencia || ''}" data-montobaseeditar="${montoBaseEditar}" data-totalabonado="${totalAbonado}"><i class="bi bi-pencil"></i></button>`;
+                        crudAdminHtml += `<button type="button" class="btn btn-link text-secondary p-0 m-0 align-baseline btn-editar" title="Editar" data-accion="Editar" data-id="${dato.ultimo_cod_pago}" data-envio="${dato.cod_envio}" data-montototal="${montoTotal}" data-detalle="${dato.cod_detallepago || ''}" data-fecha="${dato.fecha || ''}" data-metodo="${dato.cod_metodopago || ''}" data-banco="${dato.cod_banco || ''}" data-monto="${ultimoAbonoUsd}" data-monto-original="${parseFloat(dato.monto_ingresado_original) || 0}" data-referencia="${dato.referencia || ''}" data-montobaseeditar="${montoBaseEditar}" data-totalabonado="${totalAbonado}"><i class="bi bi-pencil"></i></button>`;
                     }
                     const puedeEliminarPago = envioAnulado && (totalAbonado <= 0) && dato.ultimo_cod_pago;
-                    crudAdminHtml += `<button type="button" class="btn btn-link ${puedeEliminarPago ? 'text-danger' : 'text-secondary opacity-50'} p-0 m-0 align-baseline btn-eliminar" title="${puedeEliminarPago ? 'Anular registro de pago' : 'Requiere envío anulado y saldo reembolsado'}" data-id="${dato.ultimo_cod_pago || ''}" data-puede-eliminar="${puedeEliminarPago ? '1' : '0'}"><i class="bi bi-trash"></i></button>`;
+                    crudAdminHtml += `<button type="button" class="btn btn-link ${puedeEliminarPago ? 'text-danger' : 'text-secondary opacity-50'} p-0 m-0 align-baseline btn-eliminar" title="${puedeEliminarPago ? 'Eliminar' : 'Requiere envío anulado y pago reembolsado'}" data-id="${dato.ultimo_cod_pago || ''}" data-puede-eliminar="${puedeEliminarPago ? '1' : '0'}"><i class="bi bi-trash"></i></button>`;
                 }
 
                 return `<div class="pe-4 d-inline-flex align-items-center justify-content-center gap-2">${btnPrincipalHtml}${btnLupitaHtml}${crudAdminHtml}</div>`;
@@ -439,7 +439,7 @@ $(document).ready(function () {
                     Swal.fire({
                         title: "Tasa de cambio requerida",
                         text: faltaUsdEnVes
-                            ? "Debe registrar la tasa de cambio de USD del día para convertir VES a dólares."
+                            ? "Debe registrar la tasa de cambio de USD del día antes de continuar."
                             : `Debe registrar la tasa de cambio de ${mon} del día antes de continuar.`,
                         icon: "warning",
                         didOpen: () => { if (document.activeElement) document.activeElement.blur(); }
@@ -846,7 +846,7 @@ function cargarListaPagosParaEditar(codEnvio, codPagoInicial) {
         if ($(this).attr("data-puede-eliminar") !== "1") {
             Swal.fire({
                 title: "Acción no permitida",
-                text: "Solo puedes anular este registro cuando el envío esté anulado y ya se haya reembolsado el saldo abonado.",
+                text: "Solo puedes eliminar este registro cuando el envío esté anulado y ya se haya reembolsado el monto abonado.",
                 icon: "warning",
                 didOpen: () => { if (document.activeElement) document.activeElement.blur(); }
             });
@@ -860,7 +860,7 @@ function cargarListaPagosParaEditar(codEnvio, codPagoInicial) {
         });
 
         swalWithBootstrapButtons.fire({
-            title: "¿Está seguro que desea anular este registro de pago?",
+            title: "¿Está seguro que desea eliminar este registro de pago?",
             text: "¡No podrás revertir esto!",
             icon: "warning",
             showCancelButton: true,
