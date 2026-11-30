@@ -42,6 +42,22 @@ class CambioMoneda extends Conexion
     }
 
     public function verificarTasaDuplicada($cod_moneda, $fecha, $id_actual = null) {
+        $stmtMon = $this->conexion->prepare("SELECT UPPER(TRIM(abreviatura)) FROM moneda WHERE cod_moneda = ? LIMIT 1");
+        $stmtMon->execute([$cod_moneda]);
+        $abrev = (string)($stmtMon->fetchColumn() ?: '');
+
+        // con los USDT permitimos un nuevo registro cada 4 horas
+        if ($abrev === 'USDT' && ($id_actual === null || $id_actual === '')) {
+            $sqlUsdt = "SELECT COUNT(*) FROM cambio_moneda
+                        WHERE cod_moneda = ?
+                        AND estado = 1
+                        AND fecha >= DATE_SUB(NOW(), INTERVAL 4 HOUR)";
+            $stmtUsdt = $this->conexion->prepare($sqlUsdt);
+            $stmtUsdt->execute([$cod_moneda]);
+            return (int)$stmtUsdt->fetchColumn() > 0;
+        }
+
+        //resto de monedas se permite 1 registro diario
         if ($id_actual === null || $id_actual === '') {
             $sentencia = "SELECT COUNT(*) FROM cambio_moneda WHERE cod_moneda = ? AND DATE(fecha) = ?";
             $stmt = $this->conexion->prepare($sentencia);
@@ -223,10 +239,10 @@ class CambioMoneda extends Conexion
             if (strlen($resultadoTrait[0]) < 1 || strlen($resultadoTrait[0]) > 10) {
                 return json_encode(['status' => 'error', 'message' => 'La tasa supera el límite numérico permitido.']);
             }
-            $valTasa = $this->ExplorarDatos(['numeros-decimales' => $resultadoTrait[0]]);
+            $valTasa = $this->ExplorarDatos([$resultadoTrait[0]], ['numeros-decimales']);
             if ($valTasa !== true) return $valTasa;
 
-            $valMoneda = $this->ExplorarDatos(['solo-numeros' => $resultadoTrait[1]]);
+            $valMoneda = $this->ExplorarDatos([$resultadoTrait[1]], ['solo-numeros']);
             if ($valMoneda !== true) return $valMoneda;
 
             $this->tasa = $resultadoTrait[0];
@@ -294,10 +310,10 @@ class CambioMoneda extends Conexion
             if (strlen($tasa) < 1 || strlen($tasa) > 10) {
                 return json_encode(['status' => 'error', 'message' => 'La tasa supera el límite numérico permitido.']);
             }
-            $valTasa = $this->ExplorarDatos(['numeros-decimales' => $tasa]);
+            $valTasa = $this->ExplorarDatos([$tasa], ['numeros-decimales']);
             if ($valTasa !== true) return $valTasa;
 
-            $valMoneda = $this->ExplorarDatos(['solo-numeros' => $moneda]);
+            $valMoneda = $this->ExplorarDatos([$moneda], ['solo-numeros']);
             if ($valMoneda !== true) return $valMoneda;
 
             $this->cod_cambio = $codCambio;

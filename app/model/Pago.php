@@ -445,11 +445,11 @@ class Pago extends Conexion
         }
 
         foreach ([$montoUsd, $montoOriginal] as $montoVal) {
-            $val = $this->ExplorarDatos(['numeros-decimales' => $montoVal]);
+            $val = $this->ExplorarDatos([$montoVal], ['numeros-decimales']);
             if ($val !== true) return $val;
         }
 
-        $valMetodo = $this->ExplorarDatos(['solo-numeros' => $codMetodo]);
+        $valMetodo = $this->ExplorarDatos([$codMetodo], ['solo-numeros']);
         if ($valMetodo !== true) return $valMetodo;
 
         $stmtMet = $this->conexion->prepare("SELECT nombre FROM metodo_pago WHERE cod_metodo = ? AND estado = 1 LIMIT 1");
@@ -467,7 +467,7 @@ class Pago extends Conexion
             return json_encode(['status' => 'error', 'message' => 'Seleccione una cuenta destino.']);
         }
 
-        $valBanco = $this->ExplorarDatos(['solo-numeros' => $codBanco]);
+        $valBanco = $this->ExplorarDatos([$codBanco], ['solo-numeros']);
         if ($valBanco !== true) return $valBanco;
 
         $stmtBan = $this->conexion->prepare("SELECT nombre FROM banco WHERE cod_banco = ? AND estado = 1 LIMIT 1");
@@ -481,7 +481,7 @@ class Pago extends Conexion
             return json_encode(['status' => 'error', 'message' => 'La referencia es obligatoria.']);
         }
 
-        $valRef = $this->ExplorarDatos(['solo-numeros' => $refTrim]);
+        $valRef = $this->ExplorarDatos([$refTrim], ['solo-numeros']);
         if ($valRef !== true) return $valRef;
 
         return [
@@ -560,6 +560,76 @@ class Pago extends Conexion
         }
     }
 
+    private function validarTasaCambioPago(int $codMetodo, string $fechaPago): array
+    {
+        $stmt = $this->conexion->prepare(
+            "SELECT UPPER(TRIM(m.abreviatura)) AS abrev, m.cod_moneda
+            FROM metodo_pago mp
+            INNER JOIN moneda m ON mp.cod_moneda = m.cod_moneda
+            WHERE mp.cod_metodo = ? AND mp.estado = 1 LIMIT 1"
+        );
+        $stmt->execute([$codMetodo]);
+        $fila = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!$fila) {
+            return ['ok' => false, 'message' => 'Método de pago inválido.'];
+        }
+
+        $abrev = (string)$fila['abrev'];
+        $codMoneda = (int)$fila['cod_moneda'];
+
+        if ($abrev === 'USD') {
+            return ['ok' => true, 'aviso' => null];
+        }
+
+        //se requiere tasa activa de USD registrada en la fecha del pago
+        if ($abrev === 'VES') {
+            $sqlUsd = "SELECT cm.fecha FROM cambio_moneda cm
+                        INNER JOIN moneda mo ON cm.cod_moneda = mo.cod_moneda
+                        WHERE UPPER(TRIM(mo.abreviatura)) = 'USD'
+                        AND cm.estado = 1
+                        AND cm.tasa > 0
+                        AND DATE(cm.fecha) = ?
+                        ORDER BY cm.fecha DESC, cm.cod_cambio DESC LIMIT 1";
+            $stmtUsd = $this->conexion->prepare($sqlUsd);
+            $stmtUsd->execute([$fechaPago]);
+            if (!$stmtUsd->fetchColumn()) {
+                return [
+                    'ok' => false,
+                    'message' => 'Debe registrar primero la tasa de cambio de USD del día para realizar la conversión desde VES.'
+                ];
+            }
+            return ['ok' => true, 'aviso' => null];
+        }
+
+        //Para EUR, USDT u otra moneda distinta a USD/VES debe existir tasa activa del día
+        $sqlMon = "SELECT fecha FROM cambio_moneda
+                    WHERE cod_moneda = ?
+                    AND estado = 1
+                    AND tasa > 0
+                    AND DATE(fecha) = ?
+                    ORDER BY fecha DESC, cod_cambio DESC LIMIT 1";
+        $stmtMon = $this->conexion->prepare($sqlMon);
+        $stmtMon->execute([$codMoneda, $fechaPago]);
+        $fechaUltimaTasa = $stmtMon->fetchColumn();
+
+        if (!$fechaUltimaTasa) {
+            return [
+                'ok' => false,
+                'message' => "Debe registrar primero la tasa de cambio de {$abrev} del día antes de registrar el pago."
+            ];
+        }
+
+        $aviso = null;
+        if ($abrev === 'USDT') {
+            $tsTasa = strtotime((string)$fechaUltimaTasa);
+            if ($tsTasa && ((time() - $tsTasa) / 3600) >= 4) {
+                $aviso = 'Han pasado más de 4 horas desde el último registro de USDT; se recomienda actualizar su tasa de cambio cada 4 horas.';
+            }
+        }
+
+        return ['ok' => true, 'aviso' => $aviso];
+    }
+
     public function regDatosPago(array $campos, $hora)
     {
         $camposPosicionales = $this->prepararCamposDesdePayload($campos, false);
@@ -570,7 +640,7 @@ class Pago extends Conexion
 
         [$fecha, $montoUsd, $montoOriginal, $referencia, $codEnvio, $codMetodo, $codBanco] = $resultadoTrait;
 
-        $valEnv = $this->ExplorarDatos(['solo-numeros' => $codEnvio]);
+        $valEnv = $this->ExplorarDatos([$codEnvio], ['solo-numeros']);
         if ($valEnv !== true) return $valEnv;
 
         $stmtEnv = $this->conexion->prepare("SELECT monto_total, estado, estatus FROM envio WHERE cod_envio = ? LIMIT 1");
@@ -605,6 +675,11 @@ class Pago extends Conexion
 
         $estadoPago = $this->determinarEstatusPago((int)$codEnvio, (float)$montoUsd);
 
+        $valTasa = $this->validarTasaCambioPago((int)$codMetodo, (string)$fecha);
+        if (!$valTasa['ok']) {
+            return json_encode(['status' => 'error', 'message' => $valTasa['message']]);
+        }
+
         return $this->insertarMovimientoPago(
             (string)$fecha,
             (string)$hora,
@@ -629,7 +704,7 @@ class Pago extends Conexion
 
         [$fecha, $montoUsd, $montoOriginal, $referencia, $codEnvio, $codMetodo, $codBanco] = $resultadoTrait;
 
-        $valEnv = $this->ExplorarDatos(['solo-numeros' => $codEnvio]);
+        $valEnv = $this->ExplorarDatos([$codEnvio], ['solo-numeros']);
         if ($valEnv !== true) return $valEnv;
 
         $stmtEnv = $this->conexion->prepare("SELECT estado, estatus FROM envio WHERE cod_envio = ? LIMIT 1");
@@ -647,9 +722,14 @@ class Pago extends Conexion
             return $validacion;
         }
 
+        $valTasa = $this->validarTasaCambioPago((int)$codMetodo, (string)$fecha);
+        if (!$valTasa['ok']) {
+            return json_encode(['status' => 'error', 'message' => $valTasa['message']]);
+        }
+
         $totalAbonado = $this->obtenerTotalAbonadoEnvio((int)$codEnvio);
         if ($totalAbonado <= 0 || round((float)$montoUsd, 2) > round($totalAbonado, 2)) {
-            return json_encode(['status' => 'error', 'message' => 'El monto a reembolsar supera el total abonado o no hay saldo disponible.']);
+            return json_encode(['status' => 'error', 'message' => 'El monto a reembolsar supera el total abonado.']);
         }
 
         if ($this->verificarReferenciaDuplicada($validacion['referencia'])) {
@@ -681,7 +761,7 @@ class Pago extends Conexion
         [$codPago, $fecha, $montoUsd, $montoOriginal, $referencia, $codDetalle, $codMetodo, $codBanco] = $resultadoTrait;
 
         foreach ([$codPago, $codDetalle] as $idNum) {
-            $valId = $this->ExplorarDatos(['solo-numeros' => $idNum]);
+            $valId = $this->ExplorarDatos([$idNum], ['solo-numeros']);
             if ($valId !== true) return $valId;
         }
 
@@ -757,7 +837,7 @@ class Pago extends Conexion
             return $resultadoTrait;
         }
 
-        $valId = $this->ExplorarDatos(['solo-numeros' => $resultadoTrait[0]]);
+        $valId = $this->ExplorarDatos([$resultadoTrait[0]], ['solo-numeros']);
         if ($valId !== true) return $valId;
 
         $this->cod_pago = (int)$resultadoTrait[0];

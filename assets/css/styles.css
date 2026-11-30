@@ -141,3 +141,7 @@ body.sb-sidenav-toggled #sidebar-wrapper {
   border: 2px solid #495057;
 
 }
+
+#modalPago .modal-dialog {
+  max-height: calc(100vh - 1.5rem);
+}

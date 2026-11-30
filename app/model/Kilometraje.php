@@ -18,9 +18,10 @@ class Kilometraje extends Conexion
         parent::__construct();
     }
 
-    public function obt_RegistrosKilometraje() {
+    public function obt_RegistrosKilometraje(bool $soloActivos = false) {
         try {
-            $sentencia = "SELECT * FROM precio_kilometraje ORDER BY estado DESC, cod_preciokilometraje DESC";
+            $where = $soloActivos ? " WHERE estado = 1 " : " ";
+            $sentencia = "SELECT * FROM precio_kilometraje" . $where . "ORDER BY estado DESC, cod_preciokilometraje DESC";
             $select = $this->conexion->prepare($sentencia);
             $select->execute();
             return $select->fetchAll(\PDO::FETCH_ASSOC);
@@ -59,10 +60,10 @@ class Kilometraje extends Conexion
                 return json_encode(['status' => 'error', 'message' => 'El kilometraje o el monto supera el límite permitido.']);
             }
 
-            $valKm = $this->ExplorarDatos(['numeros-decimales' => $kmLimpio]);
+            $valKm = $this->ExplorarDatos([$kmLimpio], ['numeros-decimales']);
             if ($valKm !== true) return $valKm;
 
-            $valPrecio = $this->ExplorarDatos(['numeros-decimales' => $precioLimpio]);
+            $valPrecio = $this->ExplorarDatos([$precioLimpio], ['numeros-decimales']);
             if ($valPrecio !== true) return $valPrecio;
 
             $kmFloat = (float)$kmLimpio;
@@ -131,10 +132,10 @@ class Kilometraje extends Conexion
                 return json_encode(['status' => 'error', 'message' => 'El kilometraje o el monto supera el límite permitido.']);
             }
 
-            $valKm = $this->ExplorarDatos(['numeros-decimales' => $kmLimpio]);
+            $valKm = $this->ExplorarDatos([$kmLimpio], ['numeros-decimales']);
             if ($valKm !== true) return $valKm;
 
-            $valPrecio = $this->ExplorarDatos(['numeros-decimales' => $precioLimpio]);
+            $valPrecio = $this->ExplorarDatos([$precioLimpio], ['numeros-decimales']);
             if ($valPrecio !== true) return $valPrecio;
 
             $kmFloat = (float)$kmLimpio;

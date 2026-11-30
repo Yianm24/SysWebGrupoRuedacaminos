@@ -411,23 +411,64 @@ $(document).ready(function () {
                 ? String(pagoEditandoActual.fecha)
                 : $("#fecha_pago").val();
 
-            const datosObj = {
-                cod_pago: $("#cod_pago").val() || '0',
-                cod_envio: $("#cod_envio").val(),
-                cod_detallepago: $("#cod_detallepago").val() || '0',
-                hora_original: $("#hora_original").val() || '',
-                fecha_pago: fechaAEnviar,
-                monto: $("#monto_dolares_oculto").val(),
-                monto_ingresado: getMontoNum().toFixed(2),
-                referencia: efectivoActivo ? '' : (($("#referencia").val() || '').trim()),
-                metodos: $("#metodos").val(),
-                cuentas: efectivoActivo ? '' : ($("#cuentas").val() || '')
+            const enviarPago = () => {
+                const datosObj = {
+                    cod_pago: $("#cod_pago").val() || '0',
+                    cod_envio: $("#cod_envio").val(),
+                    cod_detallepago: $("#cod_detallepago").val() || '0',
+                    hora_original: $("#hora_original").val() || '',
+                    fecha_pago: fechaAEnviar,
+                    monto: $("#monto_dolares_oculto").val(),
+                    monto_ingresado: getMontoNum().toFixed(2),
+                    referencia: efectivoActivo ? '' : (($("#referencia").val() || '').trim()),
+                    metodos: $("#metodos").val(),
+                    cuentas: efectivoActivo ? '' : ($("#cuentas").val() || '')
+                };
+
+                const objModal = bootstrap.Modal.getInstance(modalPago[0]) || new bootstrap.Modal(modalPago[0]);
+                ajaxEnvioDatosGlobal(moduloActual, solicitud, null, dataTable, datosObj, objModal, $btnSubmit);
             };
 
-            const objModal = bootstrap.Modal.getInstance(modalPago[0]) || new bootstrap.Modal(modalPago[0]);
-            ajaxEnvioDatosGlobal(moduloActual, solicitud, null, dataTable, datosObj, objModal, $btnSubmit);
-        }
-    });
+            if (solicitud === "registrar" || solicitud === "reembolsar") {
+                const mon = monedaSeleccionada();
+                const montoUsdCalc = parseFloat($("#monto_dolares_oculto").val()) || 0;
+                const faltaUsdEnVes = (mon === 'VES' && (!(parseFloat(tasasDelDia['USD']) > 0) || montoUsdCalc <= 0));
+                const faltaMoneda = (!['USD', 'VES'].includes(mon) && (!(parseFloat(tasasDelDia[mon]) > 0) || montoUsdCalc <= 0));
+
+                if (faltaUsdEnVes || faltaMoneda) {
+                    Swal.fire({
+                        title: "Tasa de cambio requerida",
+                        text: faltaUsdEnVes
+                            ? "Debe registrar la tasa de cambio de USD del día para convertir VES a dólares."
+                            : `Debe registrar la tasa de cambio de ${mon} del día antes de continuar.`,
+                        icon: "warning",
+                        didOpen: () => { if (document.activeElement) document.activeElement.blur(); }
+                    });
+                    return false;
+                }
+
+                if (mon === 'USDT') {
+                    const keyAvisoUsdt = `aviso_usdt_4h_${fechaAEnviar}`;
+                    const ahora = Date.now();
+                    const ultimoAviso = parseInt(localStorage.getItem(keyAvisoUsdt) || '0', 10);
+                    if (!ultimoAviso || (ahora - ultimoAviso) >= (4 * 3600 * 1000)) {
+                        localStorage.setItem(keyAvisoUsdt, String(ahora));
+                        Swal.fire({
+                            title: "Recomendación de tasa USDT",
+                            text: "Se recomienda actualizar la tasa de cambio de USDT cada 4 horas. Se permitirá continuar con la operación.",
+                            icon: "info",
+                            confirmButtonText: "Continuar",
+                            didOpen: () => { if (document.activeElement) document.activeElement.blur(); }
+                        }).then(() => {
+                            enviarPago();
+                        });
+                        return false;
+                    }
+                }
+            }
+            enviarPago();
+            }
+        });
 
     $('#monto_ingresado').on('keyup input autoNumeric:rawValueModified', function () {
         calcularRestante();
@@ -584,9 +625,9 @@ $(document).ready(function () {
         evaluarBotonModificar();
     }
 
-    function cargarListaPagosParaEditar(codEnvio, codPagoInicial) {
+function cargarListaPagosParaEditar(codEnvio, codPagoInicial) {
         $('#editar_cod_envio_label').text(codEnvio);
-        $('#tbodyPagosEditar').html('<tr><td colspan="6" class="text-center text-muted py-2">Cargando pagos del envío...</td></tr>');
+        $('#tbodyPagosEditar').html('<tr><td colspan="4" class="text-center text-muted py-2">Cargando pagos del envío...</td></tr>');
         pagosEnvioEditarCache = [];
 
         $.ajax({
@@ -606,7 +647,7 @@ $(document).ready(function () {
             $('#editar_total_pagos_badge').text(`${pagosEditables.length} ${pagosEditables.length === 1 ? 'pago' : 'pagos'}`);
 
             if (!pagosEditables.length) {
-                $('#tbodyPagosEditar').html('<tr><td colspan="6" class="text-center text-muted py-2">No hay pagos activos para editar en este envío.</td></tr>');
+                $('#tbodyPagosEditar').html('<tr><td colspan="4" class="text-center text-muted py-2">No hay pagos activos para editar en este envío.</td></tr>');
                 return;
             }
 
@@ -614,11 +655,9 @@ $(document).ready(function () {
                 const moneda = (p.moneda_metodo || 'USD').toUpperCase();
                 return `<tr class="fila-pago-editar" style="cursor:pointer;" data-cod-pago="${p.cod_pago}">
                     <td class="ps-2 text-center"><input class="form-check-input radio-pago-editar" type="radio" name="radio_pago_editar" value="${p.cod_pago}"></td>
-                    <td><span class="badge bg-light text-dark border">#${idx + 1}</span></td>
-                    <td>${p.fecha || '-'}</td>
-                    <td>${p.metodo_pago || '-'} <small class="text-muted">(${moneda})</small></td>
-                    <td>${simboloMoneda(moneda)} ${formatearVisual(parseFloat(p.monto_ingresado_original) || 0)}</td>
-                    <td class="pe-2"><span class="font-monospace">${p.referencia || '-'}</span></td>
+                    <td class="text-nowrap"><span class="badge bg-light text-dark border">#${idx + 1}</span></td>
+                    <td class="text-nowrap">${p.fecha || '-'}</td>
+                    <td class="pe-2 text-nowrap fw-medium">${simboloMoneda(moneda)} ${formatearVisual(parseFloat(p.monto_ingresado_original) || 0)}</td>
                 </tr>`;
             }).join('');
 
@@ -712,6 +751,12 @@ $(document).ready(function () {
             $('#selectorPagoEditarWrapper').hide();
             if (document.activeElement) document.activeElement.blur();
             if (montoInput) montoInput.set('');
+        });
+        modalPago.on('shown.bs.modal', function () {
+        if (document.activeElement) document.activeElement.blur();
+        montoInput = inicializarAutoNumeric('#monto_ingresado');
+        calcularRestante();
+        evaluarBotonModificar();
         });
     }
 
@@ -826,13 +871,6 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 ajaxEnvioDatosGlobal(moduloActual, 'eliminar', null, dataTable, { cod_pago: idPago }, null, null);
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-                swalWithBootstrapButtons.fire({
-                    title: "Cancelado",
-                    text: "Anulación cancelada",
-                    icon: "error",
-                    didOpen: () => { if (document.activeElement) document.activeElement.blur(); }
-                });
             }
         });
     });
