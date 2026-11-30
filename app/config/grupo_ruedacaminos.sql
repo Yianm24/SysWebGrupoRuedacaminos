@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 26-11-2026 a las 14:24:38
+-- Tiempo de generación: 30-11-2026 a las 17:28:02
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -290,8 +290,7 @@ INSERT INTO `envio` (`cod_envio`, `fecha`, `monto_total`, `estado`, `cod_despach
 (4, '2026-10-04 18:32:02', 650.00, 1, NULL, 'PENDIENTE', NULL, 10.00, 50.00, 'cajas', NULL, NULL, NULL, 1),
 (11, '2026-10-07 21:42:19', 37.30, 1, NULL, 'PENDIENTE', 3.80, 15.50, 25.00, 'Caja con repuestos electrónicos', 45.50, NULL, NULL, 1),
 (12, '2026-10-07 21:42:49', 46.88, 1, NULL, 'PENDIENTE', 3.80, 15.50, 25.00, 'Caja con repuestos electrónicos', 45.50, NULL, NULL, 1),
-(13, '2026-10-07 21:49:28', 75.50, 1, NULL, 'PENDIENTE', 5555.00, 999.99, 999.99, 'fdfff', 99999.99, NULL, NULL, 1),
-(14, '2026-11-25 17:07:57', 94.40, 0, NULL, 'ANULADO', 2.00, 50.00, 35.00, '10 cajas de cereal', 40.00, NULL, NULL, 0);
+(13, '2026-10-07 21:49:28', 75.50, 1, NULL, 'PENDIENTE', 5555.00, 999.99, 999.99, 'fdfff', 99999.99, NULL, NULL, 1);
 
 -- --------------------------------------------------------
 
@@ -394,10 +393,7 @@ INSERT INTO `metodo_pago` (`cod_metodo`, `nombre`, `cod_moneda`, `estado`) VALUE
 (2, 'Transferencia', 2, 1),
 (3, 'Efectivo', 1, 1),
 (4, 'Zelle', 1, 0),
-(5, 'Paypal', 1, 1),
-(6, 'Juan', 3, 0),
-(7, 'Rapipago', 2, 0),
-(8, 'Rapipago', 3, 0);
+(5, 'Paypal', 1, 1);
 
 -- --------------------------------------------------------
 
@@ -441,11 +437,7 @@ INSERT INTO `moneda` (`cod_moneda`, `nombre`, `abreviatura`, `estado`) VALUES
 (1, 'Dolar', 'USD', 1),
 (2, 'Bolívar ', 'VES', 1),
 (3, 'Euro', 'EUR', 1),
-(4, 'Tether', 'USDT', 1),
-(5, 'Petrico', 'PTG', 0),
-(6, 'Yenes', 'Y', 0),
-(7, 'Yenes', 'Y', 0),
-(8, 'Yenes', 'Y', 0);
+(4, 'Tether', 'USDT', 1);
 
 -- --------------------------------------------------------
 
@@ -837,16 +829,11 @@ INSERT INTO `pago` (`cod_pago`, `fecha`, `hora`, `monto`, `referencia`, `estado_
 (21, '2026-11-25', '00:00:00', 30.00, 3899, 1, 2, 1, 21),
 (22, '2026-11-25', '00:00:00', 7.50, 232233, 1, 1, 1, 22),
 (23, '2026-11-25', '00:00:00', 2.50, 2122, 1, 1, 1, 23),
-(24, '2026-11-25', '00:00:00', 65.40, 2999, 0, 14, 1, 24),
-(25, '2026-11-25', '00:00:00', 7.20, NULL, 0, 14, 1, 25),
-(26, '2026-11-25', '00:00:00', 21.80, NULL, 0, 14, 1, 26),
 (27, '2026-11-25', '00:00:00', 30.03, 10100, 1, 1, 1, 27),
 (28, '2026-11-25', '00:00:00', 10.01, NULL, 1, 3, 1, 28),
 (29, '2026-11-25', '00:00:00', 218.00, 78778, 1, 4, 1, 29),
 (30, '2026-11-25', '18:50:26', 10.00, NULL, 1, 4, 1, 30),
-(31, '2026-11-25', '18:50:56', 2.24, 5000, 1, 4, 1, 31),
-(32, '2026-11-25', '19:15:24', -80.00, NULL, 0, 14, 1, 32),
-(33, '2026-11-25', '19:15:49', -14.40, 101011, 0, 14, 0, 33);
+(31, '2026-11-25', '18:50:56', 2.24, 5000, 1, 4, 1, 31);
 
 -- --------------------------------------------------------
 
@@ -878,9 +865,7 @@ INSERT INTO `participante_envio` (`cod_cliente`, `cod_envio`, `rol_cliente`) VAL
 (1, 12, 'Remitente'),
 (2, 12, 'Destinatario'),
 (2, 13, 'Remitente'),
-(2, 13, 'Destinatario'),
-(5, 14, 'Remitente'),
-(6, 14, 'Destinatario');
+(2, 13, 'Destinatario');
 
 -- --------------------------------------------------------
 
@@ -973,9 +958,7 @@ INSERT INTO `ubicaciones_envio` (`cod_ubicacion`, `cod_envio`, `tipo_ubicacion`)
 (7, 12, NULL),
 (8, 12, NULL),
 (13, 13, 'Despacho'),
-(14, 13, 'Destino'),
-(15, 14, 'Despacho'),
-(16, 14, 'Destino');
+(14, 13, 'Destino');
 
 -- --------------------------------------------------------
 
@@ -1021,9 +1004,6 @@ CREATE TABLE `usuario` (
 --
 
 INSERT INTO `usuario` (`cod_usuario`, `nombre`, `cedula`, `password`, `cod_rol`, `estado`) VALUES
-(1, 'Maria', 3032411, '12121', 2, 0),
-(3, 'Pedra', 232323, '333', 2, 0),
-(6, 'Pedro', 22222, '878787878', 2, 0),
 (8, 'Yancarlos de jesus', 30353577, '$2y$10$eXfw9/DAW/3g2SmmM8n/zOKjyjWcQv99vXvypCh9C6w6fhrxKvwHe', 6, 1),
 (9, 'Maria laura', 30324703, '$2y$10$P0W3/VL0JknyaHuSIGz0H.RVB9i8VvrARx0Q0aeHdD5s9ZgydgeDS', 6, 1),
 (10, 'Jose fabrega', 30405439, '$2y$10$DJY.aZS3UCtfRMWX.7dwxu0GcR.6Q/gWdguKRmvIJyPY5mScWqrSK', 6, 1);

@@ -43,6 +43,7 @@ class Envio extends Conexion
                 e.altura,
                 e.descrip_contenido,
                 e.distancia_total,
+                e.cod_preciokilometraje,
                 e.estatus_fragil,
                 c_rem.tipo_documento AS rem_tipo_doc,
                 c_rem.doc_identidad AS rem_doc,
@@ -94,9 +95,18 @@ class Envio extends Conexion
         }
     }
 
-    private function calcularCosteEnvio(float $kilometraje, $precioKm = 2.36): float
+    private function calcularCosteEnvio(float $kilometraje, $codPrecioKm = null): float
     {
         try {
+            $precioKm = 0;
+            if ($codPrecioKm !== null) {
+                $stmt = $this->conexion->prepare("SELECT monto_tarifa FROM precio_kilometraje WHERE cod_preciokilometraje = ?");
+                $stmt->execute([$codPrecioKm]);
+                $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+                if ($row) {
+                    $precioKm = (float) $row['monto_tarifa'];
+                }
+            }
             $montofinal = $kilometraje * $precioKm;
             return $montofinal;
         } catch (\Throwable $th) {
@@ -117,11 +127,12 @@ class Envio extends Conexion
             $this->ancho = $resultTrait[0];
             $this->alto = $resultTrait[1];
             $this->descripcion = $resultTrait[2];
-            $this->monto_total = $this->calcularCosteEnvio($resultTrait[4]);
+            $this->peso_total = $resultTrait[3];
             $this->distancia_total = $resultTrait[4];
+            $this->cod_precio_kilometraje = $resultTrait[5];
+            $this->monto_total = $this->calcularCosteEnvio((float) $this->distancia_total, $this->cod_precio_kilometraje);
             $this->estado = 1;
             $this->estatus_fragil = $estatus_fragil;
-            $this->peso_total = $resultTrait[3];
             $this->ubicacion_despacho = $ubicacion_despacho;
             $this->ubicacion_destino = $ubicacion_destino;
         } else {
@@ -147,8 +158,9 @@ class Envio extends Conexion
             `altura`, 
             `peso_total`, 
             `distancia_total`,
+            `cod_preciokilometraje`,
             `monto_total`
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?,?)";
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             $insertEnvio = $this->conexion->prepare($sqlEnvio);
             $insertEnvio->execute([
@@ -160,6 +172,7 @@ class Envio extends Conexion
                 $this->alto,
                 $this->peso_total,
                 $this->distancia_total,
+                $this->cod_precio_kilometraje,
                 $this->monto_total
             ]);
 
@@ -287,8 +300,9 @@ class Envio extends Conexion
             $this->descripcion = $resultadoTrait[3];
             $this->peso_total = $resultadoTrait[4];
             $this->distancia_total = $resultadoTrait[5];
+            $this->cod_precio_kilometraje = $resultadoTrait[6];
             $this->estatus_fragil = $estatus_fragil;
-            $this->monto_total = $this->calcularCosteEnvio($resultadoTrait[5]);
+            $this->monto_total = $this->calcularCosteEnvio((float) $this->distancia_total, $this->cod_precio_kilometraje);
 
             $this->modificarUbicacion($resultTraitDespacho[0], $resultTraitDespacho[1], $resultTraitDespacho[2]);
 
@@ -324,6 +338,7 @@ class Envio extends Conexion
                 altura = ?, 
                 peso_total = ?, 
                 distancia_total = ?, 
+                cod_preciokilometraje = ?, 
                 monto_total = ?, 
                 estatus_fragil = ?
                 WHERE cod_envio = ?";
@@ -335,6 +350,7 @@ class Envio extends Conexion
                 $this->alto,
                 $this->peso_total,
                 $this->distancia_total,
+                $this->cod_precio_kilometraje,
                 $this->monto_total,
                 $this->estatus_fragil,
                 $this->cod_envio

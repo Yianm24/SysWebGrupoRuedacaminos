@@ -30,7 +30,8 @@ switch ($solicitud) {
                 $datosEnvio['alto'],
                 $datosEnvio['descripcion'],
                 $datosEnvio['peso_total'],
-                $datosEnvio['kilometraje']
+                $datosEnvio['kilometraje'],
+                $datosEnvio['cod_preciokilometraje'] ?? null
             ],
             date('Y-m-d H:i:s'),
             $articulosFragil,
@@ -65,7 +66,8 @@ switch ($solicitud) {
                 $datosEnvio['alto'],
                 $datosEnvio['descripcion'],
                 $datosEnvio['peso_total'],
-                $datosEnvio['kilometraje']
+                $datosEnvio['kilometraje'],
+                $datosEnvio['cod_preciokilometraje'] ?? null
             ],
             $datosEnvio['articuloFragil'] ?? 0,
             [

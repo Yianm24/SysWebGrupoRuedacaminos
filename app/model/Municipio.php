@@ -26,7 +26,6 @@ class Municipio extends Conexion
     private function verificarMunicipioDuplicado($nombre, $cod_estado, $cod_municipio = null)
     {
 
-
         if ($cod_estado !== null) {
             $this->formatearPalabra($nombre);
             $sentencia = "SELECT COUNT(*) FROM municipio WHERE nombre = ? AND cod_estado = ? AND cod_municipio != ? AND estado=1";

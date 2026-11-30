@@ -4,10 +4,11 @@ namespace App\Model;
 
 use App\Config\Conexion;
 use App\Traits\ValidadorTraitAjax;
-
+use App\Traits\ExpRegexTrait;
 
 class MetodoPago extends Conexion
 {
+    use ExpRegexTrait;
     use ValidadorTraitAjax;
 
     private $cod_metodo;
@@ -22,14 +23,23 @@ class MetodoPago extends Conexion
         parent::__construct();
     }
 
-    private function verificarMetodoPagoExiste($nombre, $cod_moneda)
+    private function verificarMetodoPagoExiste($nombre, $cod_moneda, $cod_metodo = null)
     {
+        if ($cod_metodo !== null) {
+            $this->formatearPalabra($nombre);
+            $sentencia = "SELECT COUNT(*) FROM metodo_pago WHERE nombre = ? AND cod_moneda = ? AND cod_metodo != ? AND estado = 1";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $nombre);
+            $count->bindValue(2, $cod_moneda);
+            $count->bindValue(3, $cod_metodo);
+        } else {
+            $this->formatearPalabra($nombre);
+            $sentencia = "SELECT COUNT(*) FROM metodo_pago WHERE nombre = ? AND cod_moneda = ? AND estado = 1";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $nombre);
+            $count->bindValue(2, $cod_moneda);
+        }
 
-        $this->formatearPalabra($nombre);
-        $sentencia = "SELECT COUNT(*) FROM metodo_pago WHERE nombre = ? AND cod_moneda = ? AND estado = 1";
-        $count = $this->conexion->prepare($sentencia);
-        $count->bindValue(1, $nombre);
-        $count->bindValue(2, $cod_moneda);
         $count->execute();
         return $count->fetchColumn() > 0;
     }
@@ -54,23 +64,23 @@ class MetodoPago extends Conexion
         }
     }
 
-    public function regDatosMetodoPago(array $campos)
+    public function regDatosMetodoPago(array $campos, array $patrones)
     {
-
-        $resultadoTrait = $this->validarPost($campos);
-
-        if ($this->verificarMetodoPagoExiste($this->formatearPalabra($resultadoTrait[0]), $resultadoTrait[1])) {
-            return json_encode(['status' => 'exists', 'message' => 'El Metodo de Pago se encuentra registrada']);
-        }
-
-        if (is_array($resultadoTrait)) {
-
-            $this->nombre = $this->formatearPalabra($resultadoTrait[0]);
-            $this->cod_moneda = $resultadoTrait[1];
-            $this->estado = 1;
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
         } else {
-
-            return $resultadoTrait;
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+                if ($this->verificarMetodoPagoExiste($this->formatearPalabra($datosLimpiados[0]), $datosLimpiados[1])) {
+                    return json_encode(['status' => 'exists', 'message' => 'El Metodo de Pago se encuentra registrado']);
+                }
+                $this->nombre = $this->formatearPalabra($datosLimpiados[0]);
+                $this->cod_moneda = $datosLimpiados[1];
+                $this->estado = 1;
+            }
         }
 
 
@@ -96,25 +106,32 @@ class MetodoPago extends Conexion
         }
     }
 
-    public function actDatosMetodoPago(array $campos)
+    public function actDatosMetodoPago(array $campos,array $patrones)
     {
 
-        $resultadoTrait = $this->validarPost($campos);
-        if ($this->verificarMetodoPagoExiste($this->formatearPalabra($resultadoTrait[1]), strtoupper($resultadoTrait[2]))) {
-            return json_encode(['status' => 'exists', 'message' => 'El Metodo de Pago se encuentra registrada']);
-        }
+        // $resultadoTrait = $this->validarPost($campos);
+        // if ($this->verificarMetodoPagoExiste($this->formatearPalabra($resultadoTrait[1]), strtoupper($resultadoTrait[2]))) {
+        //     return json_encode(['status' => 'exists', 'message' => 'El Metodo de Pago se encuentra registrada']);
+        // }
 
-
-        if (is_array($resultadoTrait)) {
-
-            $this->cod_metodo = $resultadoTrait[0];
-            $this->nombre = $this->formatearPalabra($resultadoTrait[1]);
-            $this->cod_moneda = $resultadoTrait[2];
+        $datosLimpiados = $this->validarPost($campos);
+        if (!is_array($datosLimpiados)) {
+            return $datosLimpiados;
         } else {
-            return $resultadoTrait;
+            $evaluacionDatos = $this->ExplorarDatos($datosLimpiados, $patrones);
+            if (!is_bool($evaluacionDatos)) {
+                return $evaluacionDatos;
+            } else {
+
+                if ($this->verificarMetodoPagoExiste($this->formatearPalabra($datosLimpiados[0]), strtoupper($datosLimpiados[1]),$datosLimpiados[2])) {
+                    return json_encode(['status' => 'exists', 'message' => 'El Metodo de Pago se encuentra registrada']);
+                }
+
+                $this->nombre = $this->formatearPalabra($datosLimpiados[0]);
+                $this->cod_moneda = $datosLimpiados[1];
+                $this->cod_metodo = $datosLimpiados[2];
+            }
         }
-
-
         return $this->actualizarMetodoPago();
     }
 
@@ -144,7 +161,7 @@ class MetodoPago extends Conexion
         if (is_array($resultadoTrait)) {
 
             $this->cod_metodo = $resultadoTrait[0];
-        }else{
+        } else {
             return $resultadoTrait;
         }
 

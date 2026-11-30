@@ -43,7 +43,11 @@ class Cliente extends Conexion
 
     public function regDatosCliente(array $campos)
     {
-        $resultadoTrait = $this->validarPost($campos);
+        $tipoDoc = trim($campos[2] ?? '');
+        $esJuridico = in_array($tipoDoc, ['J', 'G', 'P', 'C']);
+
+        $camposAValidar = $esJuridico ? array_slice($campos, 0, 5) : $campos;
+        $resultadoTrait = $this->validarPost($camposAValidar);
 
         if (is_array($resultadoTrait)) {
             if ($this->verificarClienteExiste($resultadoTrait[0])) {
@@ -55,7 +59,7 @@ class Cliente extends Conexion
             $this->tipo_documento = $resultadoTrait[2];
             $this->telefono = $resultadoTrait[3];
             $this->email = strtolower($resultadoTrait[4]);
-            $this->apellido = $this->formatearPalabra($resultadoTrait[5]);
+            $this->apellido = $esJuridico ? '' : $this->formatearPalabra($resultadoTrait[5]);
             $this->estado = 1;
         } else {
             return $resultadoTrait;

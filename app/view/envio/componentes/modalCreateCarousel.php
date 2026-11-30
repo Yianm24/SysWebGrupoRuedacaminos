@@ -54,12 +54,21 @@
                                             </div>
                                         </div>
 
-                                        <!-- Fila Inferior: Kilometraje y Costo Estimado -->
-                                        <div class="col-12 col-md-6 d-flex flex-column justify-content-center">
+                                        <!-- Fila Inferior: Kilometraje, Precio Kilometraje y Costo Estimado -->
+                                        <div class="col-12 col-md-3 d-flex flex-column justify-content-center">
                                             <label for="kilometraje" class="form-label small fw-semibold">Distancia del Recorrido</label>
                                             <div class="input-group">
                                                 <input type="number" class="form-control text-end bg-white" name="kilometraje" id="kilometraje" placeholder="0.0" step="0.1" min="0">
                                                 <span class="input-group-text fw-semibold text-secondary">km</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-3 d-flex flex-column justify-content-center">
+                                            <label for="precio_kilometraje" class="form-label small fw-semibold">Precio por Kilometraje</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text fw-semibold text-secondary">$</span>
+                                                <select name="precio_kilometraje" id="precio_kilometraje" class="form-select bg-white">
+                                                </select>
                                             </div>
                                         </div>
 
