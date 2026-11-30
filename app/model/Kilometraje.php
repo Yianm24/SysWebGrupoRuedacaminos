@@ -59,10 +59,10 @@ class Kilometraje extends Conexion
                 return json_encode(['status' => 'error', 'message' => 'El kilometraje o el monto supera el límite permitido.']);
             }
 
-            $valKm = $this->ExplorarDatos(['numeros-decimales' => $kmLimpio]);
+            $valKm = $this->ExplorarDatos([$kmLimpio], ['numeros-decimales']);
             if ($valKm !== true) return $valKm;
 
-            $valPrecio = $this->ExplorarDatos(['numeros-decimales' => $precioLimpio]);
+            $valPrecio = $this->ExplorarDatos([$precioLimpio], ['numeros-decimales']);
             if ($valPrecio !== true) return $valPrecio;
 
             $kmFloat = (float)$kmLimpio;
@@ -131,10 +131,10 @@ class Kilometraje extends Conexion
                 return json_encode(['status' => 'error', 'message' => 'El kilometraje o el monto supera el límite permitido.']);
             }
 
-            $valKm = $this->ExplorarDatos(['numeros-decimales' => $kmLimpio]);
+            $valKm = $this->ExplorarDatos([$kmLimpio], ['numeros-decimales']);
             if ($valKm !== true) return $valKm;
 
-            $valPrecio = $this->ExplorarDatos(['numeros-decimales' => $precioLimpio]);
+            $valPrecio = $this->ExplorarDatos([$precioLimpio], ['numeros-decimales']);
             if ($valPrecio !== true) return $valPrecio;
 
             $kmFloat = (float)$kmLimpio;

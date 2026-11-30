@@ -584,9 +584,9 @@ $(document).ready(function () {
         evaluarBotonModificar();
     }
 
-    function cargarListaPagosParaEditar(codEnvio, codPagoInicial) {
+function cargarListaPagosParaEditar(codEnvio, codPagoInicial) {
         $('#editar_cod_envio_label').text(codEnvio);
-        $('#tbodyPagosEditar').html('<tr><td colspan="6" class="text-center text-muted py-2">Cargando pagos del envío...</td></tr>');
+        $('#tbodyPagosEditar').html('<tr><td colspan="4" class="text-center text-muted py-2">Cargando pagos del envío...</td></tr>');
         pagosEnvioEditarCache = [];
 
         $.ajax({
@@ -606,7 +606,7 @@ $(document).ready(function () {
             $('#editar_total_pagos_badge').text(`${pagosEditables.length} ${pagosEditables.length === 1 ? 'pago' : 'pagos'}`);
 
             if (!pagosEditables.length) {
-                $('#tbodyPagosEditar').html('<tr><td colspan="6" class="text-center text-muted py-2">No hay pagos activos para editar en este envío.</td></tr>');
+                $('#tbodyPagosEditar').html('<tr><td colspan="4" class="text-center text-muted py-2">No hay pagos activos para editar en este envío.</td></tr>');
                 return;
             }
 
@@ -614,11 +614,9 @@ $(document).ready(function () {
                 const moneda = (p.moneda_metodo || 'USD').toUpperCase();
                 return `<tr class="fila-pago-editar" style="cursor:pointer;" data-cod-pago="${p.cod_pago}">
                     <td class="ps-2 text-center"><input class="form-check-input radio-pago-editar" type="radio" name="radio_pago_editar" value="${p.cod_pago}"></td>
-                    <td><span class="badge bg-light text-dark border">#${idx + 1}</span></td>
-                    <td>${p.fecha || '-'}</td>
-                    <td>${p.metodo_pago || '-'} <small class="text-muted">(${moneda})</small></td>
-                    <td>${simboloMoneda(moneda)} ${formatearVisual(parseFloat(p.monto_ingresado_original) || 0)}</td>
-                    <td class="pe-2"><span class="font-monospace">${p.referencia || '-'}</span></td>
+                    <td class="text-nowrap"><span class="badge bg-light text-dark border">#${idx + 1}</span></td>
+                    <td class="text-nowrap">${p.fecha || '-'}</td>
+                    <td class="pe-2 text-nowrap fw-medium">${simboloMoneda(moneda)} ${formatearVisual(parseFloat(p.monto_ingresado_original) || 0)}</td>
                 </tr>`;
             }).join('');
 
@@ -712,6 +710,12 @@ $(document).ready(function () {
             $('#selectorPagoEditarWrapper').hide();
             if (document.activeElement) document.activeElement.blur();
             if (montoInput) montoInput.set('');
+        });
+        modalPago.on('shown.bs.modal', function () {
+        if (document.activeElement) document.activeElement.blur();
+        montoInput = inicializarAutoNumeric('#monto_ingresado');
+        calcularRestante();
+        evaluarBotonModificar();
         });
     }
 
@@ -826,13 +830,6 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 ajaxEnvioDatosGlobal(moduloActual, 'eliminar', null, dataTable, { cod_pago: idPago }, null, null);
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-                swalWithBootstrapButtons.fire({
-                    title: "Cancelado",
-                    text: "Anulación cancelada",
-                    icon: "error",
-                    didOpen: () => { if (document.activeElement) document.activeElement.blur(); }
-                });
             }
         });
     });

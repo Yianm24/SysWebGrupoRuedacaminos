@@ -223,10 +223,10 @@ class CambioMoneda extends Conexion
             if (strlen($resultadoTrait[0]) < 1 || strlen($resultadoTrait[0]) > 10) {
                 return json_encode(['status' => 'error', 'message' => 'La tasa supera el límite numérico permitido.']);
             }
-            $valTasa = $this->ExplorarDatos(['numeros-decimales' => $resultadoTrait[0]]);
+            $valTasa = $this->ExplorarDatos([$resultadoTrait[0]], ['numeros-decimales']);
             if ($valTasa !== true) return $valTasa;
 
-            $valMoneda = $this->ExplorarDatos(['solo-numeros' => $resultadoTrait[1]]);
+            $valMoneda = $this->ExplorarDatos([$resultadoTrait[1]], ['solo-numeros']);
             if ($valMoneda !== true) return $valMoneda;
 
             $this->tasa = $resultadoTrait[0];
@@ -294,10 +294,10 @@ class CambioMoneda extends Conexion
             if (strlen($tasa) < 1 || strlen($tasa) > 10) {
                 return json_encode(['status' => 'error', 'message' => 'La tasa supera el límite numérico permitido.']);
             }
-            $valTasa = $this->ExplorarDatos(['numeros-decimales' => $tasa]);
+            $valTasa = $this->ExplorarDatos([$tasa], ['numeros-decimales']);
             if ($valTasa !== true) return $valTasa;
 
-            $valMoneda = $this->ExplorarDatos(['solo-numeros' => $moneda]);
+            $valMoneda = $this->ExplorarDatos([$moneda], ['solo-numeros']);
             if ($valMoneda !== true) return $valMoneda;
 
             $this->cod_cambio = $codCambio;

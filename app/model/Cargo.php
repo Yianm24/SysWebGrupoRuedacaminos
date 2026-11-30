@@ -73,7 +73,7 @@ class Cargo extends Conexion
             if (strlen($nombreLimpio) < 3 || strlen($nombreLimpio) > 15) {
                 return json_encode(['status' => 'error', 'message' => 'El cargo debe tener entre 3 y 15 letras.']);
             }
-            $validacionRegex = $this->ExplorarDatos(['solo-letras' => $nombreLimpio]);
+            $validacionRegex = $this->ExplorarDatos([$nombreLimpio], ['solo-letras']);
             if ($validacionRegex !== true) {
                 return $validacionRegex;
             }
@@ -121,7 +121,7 @@ class Cargo extends Conexion
             if (strlen($nombreLimpio) < 3 || strlen($nombreLimpio) > 15) {
                 return json_encode(['status' => 'error', 'message' => 'El cargo debe tener entre 3 y 15 letras.']);
             }
-            $validacionRegex = $this->ExplorarDatos(['solo-letras' => $nombreLimpio]);
+            $validacionRegex = $this->ExplorarDatos([$nombreLimpio], ['solo-letras']);
             if ($validacionRegex !== true) {
                 return $validacionRegex;
             }
