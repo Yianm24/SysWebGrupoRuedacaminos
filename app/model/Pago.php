@@ -595,7 +595,7 @@ class Pago extends Conexion
             if (!$stmtUsd->fetchColumn()) {
                 return [
                     'ok' => false,
-                    'message' => 'Debe registrar primero la tasa de cambio de USD del día para realizar la conversión desde VES.'
+                    'message' => 'Debe registrar primero la tasa de cambio de USD del día antes de registrar el pago.'
                 ];
             }
             return ['ok' => true, 'aviso' => null];
@@ -855,12 +855,12 @@ class Pago extends Conexion
 
         $envioAnulado = ((int)$envioPago['estado_envio'] === 0) || (strtoupper((string)$envioPago['estatus_envio']) === 'ANULADO');
         if (!$envioAnulado) {
-            return json_encode(['status' => 'error', 'message' => 'Solo se puede anular un pago cuando el envío asociado ya se encuentra anulado.']);
+            return json_encode(['status' => 'error', 'message' => 'Solo se puede eliminar un pago cuando el envío asociado ya se encuentra anulado.']);
         }
 
         $saldoRestante = round($this->obtenerTotalAbonadoEnvio((int)$envioPago['cod_envio']), 2);
         if ($saldoRestante > 0) {
-            return json_encode(['status' => 'error', 'message' => 'Primero debe reembolsar el saldo abonado del envío antes de anular este registro de pago.']);
+            return json_encode(['status' => 'error', 'message' => 'Primero debe reembolsar el saldo abonado del envío antes de eliminar este registro de pago.']);
         }
 
         return $this->eliminarPago();
@@ -875,7 +875,7 @@ class Pago extends Conexion
             $delete->execute([$this->cod_pago]);
 
             $this->conexion->commit();
-            return json_encode(['status' => 'deleted', 'message' => 'El registro de pago ha sido anulado correctamente.']);
+            return json_encode(['status' => 'deleted', 'message' => 'El registro de pago ha sido eliminado correctamente.']);
         } catch (\PDOException $e) {
             if ($this->conexion->inTransaction()) {
                 $this->conexion->rollBack();
