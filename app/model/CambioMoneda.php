@@ -264,7 +264,7 @@ class CambioMoneda extends Conexion
             $insert->bindValue(3, $this->cod_moneda);
             $insert->bindValue(4, $this->estado);
             $insert->execute();
-            return json_encode(['status' => 'success', 'message' => 'La tasa de cambio ha sido registrada correctamente.']);
+            return json_encode(['status' => 'success', 'message' => 'Tasa de cambio registrada exitosamente.']);
         } catch (\PDOException $e) {
             return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }
@@ -335,7 +335,7 @@ class CambioMoneda extends Conexion
             $update->bindValue(3, $this->estado);
             $update->bindValue(4, $this->cod_cambio);
             $update->execute();
-            return json_encode(['status' => 'updated', 'message' => 'La tasa de cambio ha sido modificada correctamente.']);
+            return json_encode(['status' => 'updated', 'message' => 'Tasa de cambio modificada exitosamente.']);
         } catch (\PDOException $e) {
             return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }
@@ -374,7 +374,7 @@ class CambioMoneda extends Conexion
             $delete = $this->conexion->prepare($sentencia);
             $delete->bindValue(1, $this->cod_cambio);
             $delete->execute();
-            return json_encode(['status' => 'deleted', 'message' => 'La tasa de cambio ha sido eliminada correctamente.']);
+            return json_encode(['status' => 'deleted', 'message' => 'Tasa de cambio eliminada exitosamente']);
         } catch (\PDOException $e) {
             return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }

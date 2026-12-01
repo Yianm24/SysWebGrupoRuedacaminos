@@ -560,8 +560,10 @@ class Pago extends Conexion
         }
     }
 
-    private function validarTasaCambioPago(int $codMetodo, string $fechaPago): array
+    private function validarTasaCambioPago(int $codMetodo, string $fechaPago, $codPagoExcluir = null): array
     {
+        $esEdicion = ($codPagoExcluir !== null && $codPagoExcluir !== '' && (int)$codPagoExcluir > 0);
+
         $stmt = $this->conexion->prepare(
             "SELECT UPPER(TRIM(m.abreviatura)) AS abrev, m.cod_moneda
             FROM metodo_pago mp
@@ -581,7 +583,10 @@ class Pago extends Conexion
             return ['ok' => true, 'aviso' => null];
         }
 
-        //se requiere tasa activa de USD registrada en la fecha del pago
+        if ($esEdicion) {
+            return ['ok' => true, 'aviso' => null];
+        }
+
         if ($abrev === 'VES') {
             $sqlUsd = "SELECT cm.fecha FROM cambio_moneda cm
                         INNER JOIN moneda mo ON cm.cod_moneda = mo.cod_moneda
@@ -601,7 +606,6 @@ class Pago extends Conexion
             return ['ok' => true, 'aviso' => null];
         }
 
-        //Para EUR, USDT u otra moneda distinta a USD/VES debe existir tasa activa del día
         $sqlMon = "SELECT fecha FROM cambio_moneda
                     WHERE cod_moneda = ?
                     AND estado = 1
@@ -690,7 +694,7 @@ class Pago extends Conexion
             (int)$codMetodo,
             $validacion['cod_banco'],
             $estadoPago,
-            'El pago ha sido registrado correctamente.'
+            'Pago registrado exitosamente.'
         );
     }
 
@@ -746,7 +750,7 @@ class Pago extends Conexion
             (int)$codMetodo,
             $validacion['cod_banco'],
             0,
-            'El reembolso ha sido procesado correctamente.'
+            'Pago reembolsado exitosamente.'
         );
     }
 
@@ -780,6 +784,12 @@ class Pago extends Conexion
 
         if (!$pagoActual) {
             return json_encode(['status' => 'error', 'message' => 'No se encontró el pago activo a modificar.']);
+        }
+
+        $fechaEfectiva = !empty($pagoActual['fecha']) ? (string)$pagoActual['fecha'] : (string)$fecha;
+        $valTasa = $this->validarTasaCambioPago((int)$codMetodo, $fechaEfectiva, $codPago);
+        if (!$valTasa['ok']) {
+            return json_encode(['status' => 'error', 'message' => $valTasa['message']]);
         }
 
         $horaActualBd = trim((string)($pagoActual['hora'] ?? ''));
@@ -821,7 +831,7 @@ class Pago extends Conexion
             $this->sincronizarEstatusPagosEnvio($this->cod_envio);
 
             $this->conexion->commit();
-            return json_encode(['status' => 'updated', 'message' => 'El pago ha sido modificado correctamente.']);
+            return json_encode(['status' => 'updated', 'message' => 'Pago actualizado exitosamente.']);
         } catch (\PDOException $e) {
             if ($this->conexion->inTransaction()) {
                 $this->conexion->rollBack();
@@ -875,7 +885,7 @@ class Pago extends Conexion
             $delete->execute([$this->cod_pago]);
 
             $this->conexion->commit();
-            return json_encode(['status' => 'deleted', 'message' => 'El registro de pago ha sido eliminado correctamente.']);
+            return json_encode(['status' => 'deleted', 'message' => 'Pago eliminado exitosamente.']);
         } catch (\PDOException $e) {
             if ($this->conexion->inTransaction()) {
                 $this->conexion->rollBack();

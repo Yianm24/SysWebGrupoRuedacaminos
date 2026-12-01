@@ -141,7 +141,7 @@ class Cargo extends Conexion
             $sentencia = "UPDATE `cargo` SET nombre = ?, estado = ? WHERE cod_cargo = ?";
             $update = $this->conexion->prepare($sentencia);
             $update->execute([$this->nombre, $this->estado, $this->cod_cargo]);
-            return json_encode(['status' => 'updated', 'message' => 'El cargo ha sido modificado correctamente.']);
+            return json_encode(['status' => 'updated', 'message' => 'El cargo ha sido actualizado correctamente.']);
         } catch (\PDOException $e) {
             return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }
