@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 30-11-2026 a las 23:11:06
+-- Tiempo de generación: 30-11-2026 a las 23:14:35
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -123,7 +123,8 @@ INSERT INTO `cliente` (`cod_cliente`, `doc_identidad`, `razon_social`, `apellido
 (3, 298061260, 'transnorte', '', '02518861594', 'malau200104@gmail.com', 'J', 1),
 (4, 888911, 'uptaeb', '', '05050', 'malau200104@gmail.com', 'G', 1),
 (5, 30405439, 'Jose', 'Mogollon', '04123004000', 'jfabremogollon@gmail.com', 'V', 1),
-(6, 12500290, 'Lupita', 'Dalecio', '03232323233', 'lupidale@gmail.com', 'V', 1);
+(6, 12500290, 'Lupita', 'Dalecio', '03232323233', 'lupidale@gmail.com', 'V', 1),
+(7, 14860059, 'Farma Cruz Roja', '', '04125452001', 'farmacruzroja@gmail.com', 'J', 1);
 
 -- --------------------------------------------------------
 
@@ -145,20 +146,22 @@ CREATE TABLE `cuenta_banco` (
 --
 
 INSERT INTO `cuenta_banco` (`cod_cuenta`, `propietario`, `etiqueta`, `numero_cuenta`, `cod_banco`, `estado`) VALUES
-(1, 'Oswaldo', 'P2P', '5454', 2, 1),
-(2, '04123838383', '', '0112', 2, 1),
-(3, '04123838383', 'Popular', '0103', 1, 1),
-(4, '415263', '', '7894', 2, 1),
-(5, 'Ruben Perez', 'Pago Movil', '1234', 3, 1),
+(1, 'Oswaldo', 'P2P', '5454', 2, 0),
+(2, '04123838383', '', '0112', 2, 0),
+(3, '04123838383', 'Popular', '0103', 1, 0),
+(4, '415263', '', '7894', 2, 0),
+(5, 'Ruben Perez', 'Pago Movil', '1234', 3, 0),
 (6, 'Prueba', 'Transferencia', '1212', 2, 0),
-(7, 'Prueba2', 'Pagomovil', '5555', 1, 1),
-(8, 'Maria Oropeza', 'MovilPago', '4545', 1, 1),
-(9, 'Praba', 'P2P', '0103', 1, 1),
+(7, 'Prueba2', 'Pagomovil', '5555', 1, 0),
+(8, 'Maria Oropeza', 'MovilPago', '4545', 1, 0),
+(9, 'Praba', 'P2P', '0103', 1, 0),
 (10, 'YOMYOM', 'P2P', '0103', 1, 0),
-(11, 'Hola', 'PagoMV', '5666', 1, 1),
-(12, 'YAN', 'POL', '0103', 1, 1),
-(13, 'Ruben', 'Popular', '8904', 1, 1),
-(14, 'YAN', 'MOlgol', '5656', 2, 1);
+(11, 'Hola', 'PagoMV', '5666', 1, 0),
+(12, 'YAN', 'POL', '0103', 1, 0),
+(13, 'Ruben', 'Popular', '8904', 1, 0),
+(14, 'YAN', 'MOlgol', '5656', 2, 0),
+(15, 'Laura Oropeza', 'corriente', '9804', 3, 1),
+(16, 'Ruben Perez', 'corriente', '0392', 4, 1);
 
 -- --------------------------------------------------------
 
@@ -284,13 +287,8 @@ CREATE TABLE `envio` (
 --
 
 INSERT INTO `envio` (`cod_envio`, `fecha`, `monto_total`, `estado`, `cod_despacho`, `estatus`, `peso_total`, `anchura`, `altura`, `descrip_contenido`, `distancia_total`, `cod_unidadmedida`, `cod_preciokilometraje`, `estatus_fragil`) VALUES
-(1, '2026-10-04 18:16:14', 100.00, 1, NULL, 'PENDIENTE', NULL, 100.00, 100.00, 'ropa', NULL, NULL, NULL, 0),
-(2, '2026-10-04 18:20:29', 30.00, 1, NULL, 'PENDIENTE', NULL, 700.00, 500.00, 'plancha de pelo', NULL, NULL, NULL, 1),
-(3, '2026-10-04 18:22:09', 25.00, 1, NULL, 'PENDIENTE', NULL, 700.00, 500.00, 'plancha de pelo', NULL, NULL, NULL, 1),
-(4, '2026-10-04 18:32:02', 650.00, 1, NULL, 'PENDIENTE', NULL, 10.00, 50.00, 'cajas', NULL, NULL, NULL, 1),
-(11, '2026-10-07 21:42:19', 37.30, 1, NULL, 'PENDIENTE', 3.80, 15.50, 25.00, 'Caja con repuestos electrónicos', 45.50, NULL, NULL, 1),
-(12, '2026-10-07 21:42:49', 46.88, 1, NULL, 'PENDIENTE', 3.80, 15.50, 25.00, 'Caja con repuestos electrónicos', 45.50, NULL, NULL, 1),
-(13, '2026-10-07 21:49:28', 75.50, 1, NULL, 'PENDIENTE', 5555.00, 999.99, 999.99, 'fdfff', 99999.99, NULL, NULL, 1);
+(13, '2026-10-07 21:49:28', 78.84, 1, NULL, 'PENDIENTE', 7.00, 80.00, 10.00, 'ropa', 18.00, NULL, 6, 1),
+(15, '2026-11-30 13:15:09', 4.72, 1, NULL, 'PENDIENTE', 1.00, 2.00, 2.00, 'tapabocas', 2.00, NULL, 1, 0);
 
 -- --------------------------------------------------------
 
@@ -816,24 +814,9 @@ CREATE TABLE `pago` (
 --
 
 INSERT INTO `pago` (`cod_pago`, `fecha`, `hora`, `monto`, `referencia`, `estado_pago`, `cod_envio`, `estado`, `cod_detallepago`) VALUES
-(3, '2026-10-07', '00:00:00', 90.00, 123456, 1, 1, 0, 1),
-(9, '2026-10-07', '00:00:00', 14.99, 1002, 1, 3, 1, 9),
-(10, '2026-10-07', '00:00:00', 419.76, 1000, 1, 4, 1, 10),
-(12, '2026-10-28', '00:00:00', 59.97, NULL, 1, 1, 1, 12),
-(14, '2026-10-28', '00:00:00', 32.98, 1, 1, 11, 1, 14),
 (16, '2026-10-28', '00:00:00', 14.99, 2, 1, 13, 1, 16),
-(17, '2026-10-28', '00:00:00', 4.32, 3, 1, 11, 1, 17),
-(18, '2026-10-28', '00:00:00', 46.88, 4, 1, 12, 1, 18),
 (19, '2026-10-28', '00:00:00', 59.97, 5, 1, 13, 1, 19),
-(20, '2026-10-28', '00:00:00', 0.54, 6, 1, 13, 1, 20),
-(21, '2026-11-25', '00:00:00', 30.00, 3899, 1, 2, 1, 21),
-(22, '2026-11-25', '00:00:00', 7.50, 232233, 1, 1, 1, 22),
-(23, '2026-11-25', '00:00:00', 2.50, 2122, 1, 1, 1, 23),
-(27, '2026-11-25', '00:00:00', 30.03, 10100, 1, 1, 1, 27),
-(28, '2026-11-25', '00:00:00', 10.01, NULL, 1, 3, 1, 28),
-(29, '2026-11-25', '00:00:00', 218.00, 78778, 1, 4, 1, 29),
-(30, '2026-11-25', '18:50:26', 10.00, NULL, 1, 4, 1, 30),
-(31, '2026-11-25', '18:50:56', 2.24, 5000, 1, 4, 1, 31);
+(20, '2026-10-28', '00:00:00', 0.54, 6, 1, 13, 1, 20);
 
 -- --------------------------------------------------------
 
@@ -852,20 +835,10 @@ CREATE TABLE `participante_envio` (
 --
 
 INSERT INTO `participante_envio` (`cod_cliente`, `cod_envio`, `rol_cliente`) VALUES
-(1, 1, 'Remitente'),
-(2, 1, 'Destinatario'),
-(2, 2, 'Remitente'),
-(1, 2, 'Destinatario'),
-(2, 3, 'Remitente'),
-(1, 3, 'Destinatario'),
-(3, 4, 'Remitente'),
-(4, 4, 'Destinatario'),
-(1, 11, 'Remitente'),
-(2, 11, 'Destinatario'),
-(1, 12, 'Remitente'),
-(2, 12, 'Destinatario'),
 (2, 13, 'Remitente'),
-(2, 13, 'Destinatario');
+(2, 13, 'Destinatario'),
+(3, 15, 'Remitente'),
+(7, 15, 'Destinatario');
 
 -- --------------------------------------------------------
 
@@ -885,7 +858,8 @@ CREATE TABLE `precio_kilometraje` (
 --
 
 INSERT INTO `precio_kilometraje` (`cod_preciokilometraje`, `kilometraje`, `monto_tarifa`, `estado`) VALUES
-(1, 1.00, 2.36, 1);
+(1, 1.00, 2.36, 1),
+(6, 2.00, 4.38, 1);
 
 -- --------------------------------------------------------
 
@@ -931,10 +905,14 @@ INSERT INTO `ubicacion` (`cod_ubicacion`, `descripcion`, `cod_municipio`, `estad
 (10, 'qqq', 11, 1),
 (11, 'fg', 2, 1),
 (12, 'sada', 9, 1),
-(13, 'ddd', 4, 1),
-(14, 'cdcd', 11, 1),
+(13, 'av  guadalupe', 4, 1),
+(14, 'san patricio calle 3', 12, 1),
 (15, '33434', 1, 1),
-(16, '343434', 1, 1);
+(16, '343434', 1, 1),
+(17, 'calle rodriguez nueva', 5, 1),
+(18, 'casa numero 3 av rojas villegas', 10, 1),
+(19, 'calle cristina ortega', 5, 1),
+(20, 'villa rosa', 47, 1);
 
 -- --------------------------------------------------------
 
@@ -953,12 +931,10 @@ CREATE TABLE `ubicaciones_envio` (
 --
 
 INSERT INTO `ubicaciones_envio` (`cod_ubicacion`, `cod_envio`, `tipo_ubicacion`) VALUES
-(7, 11, NULL),
-(8, 11, NULL),
-(7, 12, NULL),
-(8, 12, NULL),
 (13, 13, 'Despacho'),
-(14, 13, 'Destino');
+(14, 13, 'Destino'),
+(19, 15, 'Despacho'),
+(20, 15, 'Destino');
 
 -- --------------------------------------------------------
 
@@ -1007,7 +983,7 @@ INSERT INTO `usuario` (`cod_usuario`, `nombre`, `cedula`, `password`, `cod_rol`,
 (8, 'Yancarlos de jesus', 30353577, '$2y$10$eXfw9/DAW/3g2SmmM8n/zOKjyjWcQv99vXvypCh9C6w6fhrxKvwHe', 6, 1),
 (9, 'Maria laura', 30324703, '$2y$10$P0W3/VL0JknyaHuSIGz0H.RVB9i8VvrARx0Q0aeHdD5s9ZgydgeDS', 6, 1),
 (10, 'Jose fabrega', 30405439, '$2y$10$DJY.aZS3UCtfRMWX.7dwxu0GcR.6Q/gWdguKRmvIJyPY5mScWqrSK', 6, 1),
-(11, 'Cesar carrera', 29624981, '$2y$10$cv7FrzRwa5VDicYxPCNabuSPln3JfwcfeI9Hj491cq74f0z7x4FSu', 6, 1);
+(11, 'Cesar carrera', 29624981, '$2y$10$/llXY4qpmSe6DGYRIK8EIuf86Q9O/ATKFuZNDqU.O1WJYWzItC9oK', 6, 1);
 
 -- --------------------------------------------------------
 
@@ -1236,13 +1212,13 @@ ALTER TABLE `cargo`
 -- AUTO_INCREMENT de la tabla `cliente`
 --
 ALTER TABLE `cliente`
-  MODIFY `cod_cliente` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `cod_cliente` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT de la tabla `cuenta_banco`
 --
 ALTER TABLE `cuenta_banco`
-  MODIFY `cod_cuenta` int(1) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `cod_cuenta` int(1) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT de la tabla `despacho`
@@ -1266,7 +1242,7 @@ ALTER TABLE `empleado`
 -- AUTO_INCREMENT de la tabla `envio`
 --
 ALTER TABLE `envio`
-  MODIFY `cod_envio` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `cod_envio` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT de la tabla `estado`
@@ -1320,7 +1296,7 @@ ALTER TABLE `pago`
 -- AUTO_INCREMENT de la tabla `precio_kilometraje`
 --
 ALTER TABLE `precio_kilometraje`
-  MODIFY `cod_preciokilometraje` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `cod_preciokilometraje` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT de la tabla `rol`
@@ -1332,7 +1308,7 @@ ALTER TABLE `rol`
 -- AUTO_INCREMENT de la tabla `ubicacion`
 --
 ALTER TABLE `ubicacion`
-  MODIFY `cod_ubicacion` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `cod_ubicacion` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT de la tabla `unidad_medida`
