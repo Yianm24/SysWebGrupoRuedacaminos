@@ -6,7 +6,9 @@
                     <th class="ps-4">CEDULA DEL USUARIO</th>
                     <th class="ps-4">NOMBRE DEL USUARIO</th>
                     <th class="ps-4">ROL DEL USUARIO</th>
-                    <th class="text-end pe-4">ACCIONES</th>
+                    <?php if ($_SESSION['usuario']['rol'] == '6'): ?>
+                        <th class="text-end pe-4">ACCIONES</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
 

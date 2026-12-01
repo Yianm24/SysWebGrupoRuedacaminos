@@ -10,7 +10,9 @@
                     <th class="text-center">ANCHURA</th>
                     <th class="text-center">ALTURA</th>
                     <th class="text-center">PESO MÁXIMO</th>
+                     <?php if ($_SESSION['usuario']['rol'] == '6'): ?>
                     <th class="pe-4 text-center">ACCIONES</th>
+                      <?php endif; ?>
                 </tr>
             </thead>
             <tbody>

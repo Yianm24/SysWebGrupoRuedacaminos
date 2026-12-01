@@ -1,3 +1,5 @@
+let listaMunicipios = [];
+
 $(document).ready(function () {
 
     const miTabla = instanciarDatatableGlobal('#tablaEnvio');
@@ -6,13 +8,23 @@ $(document).ready(function () {
 
     const modal = $('#carouselEnvio');
 
-    const selectModal_dest = $('select#municipio_destino');
-    const selectModal_desp = $('select#municipio_despacho');
+    const selectEstado_dest = $('select#estado_destino');
+    const selectEstado_desp = $('select#estado_despacho');
+    const selectMuni_dest = $('select#municipio_destino');
+    const selectMuni_desp = $('select#municipio_despacho');
     const selectModal_precioK = $('select#precio_kilometraje');
 
-    dibujarSelectMuni(selectModal_dest);
-    dibujarSelectMuni(selectModal_desp);
+    dibujarSelectEstado($('select#estado_despacho, select#estado_destino'));
+    cargarMunicipios();
     dibujarSelectPrecioK(selectModal_precioK);
+
+    selectEstado_desp.on('change', function () {
+        filtrarMunicipiosPorEstado($(this).val(), selectMuni_desp);
+    });
+
+    selectEstado_dest.on('change', function () {
+        filtrarMunicipiosPorEstado($(this).val(), selectMuni_dest);
+    });
 
 
     if (modal) {
@@ -151,13 +163,24 @@ function dibujarTabla(objTable) {
                                  <i class="bi bi-trash"></i>
                          </a>
                      </td>`;
+
+                let apellidoRem = darApellido(dato.rem_tipo_doc, dato.rem_apellido);
+                let apellidoDest = darApellido(dato.dest_tipo_doc, dato.dest_apellido);
+
+                const estadoDestinoBadge = dato.estado_destino
+                    ? `<span class="badge rounded-pill bg-primary-subtle text-primary-emphasis border border-primary-subtle fw-medium px-2 py-1"><i class="bi bi-geo-alt-fill me-1"></i>${dato.estado_destino}</span>`
+                    : `<span class="badge rounded-pill bg-secondary-subtle text-secondary border border-secondary-subtle fw-normal px-2 py-1">Sin asignar</span>`;
+                
+                    const estatusBadge = (dato.estado == 1) ? `<span class="badge bg-success">${dato.estatus}</span>` : `<span class="badge bg-danger">${dato.estatus}</span>`;
+
                 objTable.row.add([
-                    dato.rem_tipo_doc + '-' + dato.rem_doc + '-' + dato.rem_nombre + ' ' + (dato.rem_apellido ?? ''),
-                    dato.dest_tipo_doc + '-' + dato.dest_doc + '-' + dato.dest_nombre + ' ' + (dato.dest_apellido ?? ''),
+                    dato.rem_tipo_doc + '-' + dato.rem_doc + '-' + dato.rem_nombre + ' ' + (apellidoRem),
+                    dato.dest_tipo_doc + '-' + dato.dest_doc + '-' + dato.dest_nombre + ' ' + (apellidoDest),
+                    estadoDestinoBadge,
                     dato.direccion_destino,
                     dato.descrip_contenido,
                     dato.peso_total,
-                    dato.estatus,
+                    estatusBadge,
                     dato.fecha,
                     botones
                 ])
@@ -167,9 +190,14 @@ function dibujarTabla(objTable) {
     })
 }
 
+function darApellido(tipoDoc, apellido) {
+    if (tipoDoc == "V" || tipoDoc == "E") {
+        return apellido ?? "";
+    }
+    return "";
+}
+
 function dibujarSelectPrecioK(objtSelect) {
-
-
     $.ajax({
         url: 'index.php?url=kilometraje',
         type: "POST",
@@ -210,7 +238,52 @@ function dibujarSelectPrecioK(objtSelect) {
 
 }
 
-function dibujarSelectMuni(objtSelect) {
+function dibujarSelectEstado(objtSelect) {
+
+    $.ajax({
+        url: 'index.php?url=estado',
+        type: "POST",
+        dataType: "json",
+        data: {
+            tipoSolicitud: "consultar"
+        },
+        beforeSend: function () {
+            Swal.fire({
+                title: 'Procesando...',
+                text: 'Por favor espere un momento.',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    if (document.activeElement) document.activeElement.blur();
+                    Swal.showLoading();
+                }
+            });
+        }
+    })
+        .done(function (response) {
+            let opciones = "";
+            const data = response;
+            $.each(data, function (index, dato) {
+                opciones += `
+         <option value="${dato.cod_estado}">${dato.nombre}</option>
+        `
+            })
+            $(objtSelect).html(opciones);
+
+            if (listaMunicipios.length > 0) {
+                filtrarMunicipiosPorEstado($('#estado_despacho').val(), $('#municipio_despacho'));
+                filtrarMunicipiosPorEstado($('#estado_destino').val(), $('#municipio_destino'));
+            }
+        })
+        .fail(function (xhr, status, error) {
+            console.error("Error al cargar los datos:", error);
+            console.log("Respuesta cruda del servidor:", xhr.responseText);
+        })
+        .always(function () {
+            Swal.close();
+        })
+}
+
+function cargarMunicipios() {
 
     $.ajax({
         url: 'index.php?url=municipio',
@@ -232,15 +305,17 @@ function dibujarSelectMuni(objtSelect) {
         }
     })
         .done(function (response) {
-            let opciones = "";
-            const data = response;
-            $.each(data, function (index, dato) {
-                opciones += `
-         <option value=${dato.cod_municipio}>${dato.nombre_municipio}</option>
-        `
-            })
-            $(objtSelect).html(opciones);
+            listaMunicipios = Array.isArray(response) ? response : [];
 
+            const estadoDespacho = $('#estado_despacho').val();
+            const estadoDestino = $('#estado_destino').val();
+
+            if (estadoDespacho) {
+                filtrarMunicipiosPorEstado(estadoDespacho, $('#municipio_despacho'));
+            }
+            if (estadoDestino) {
+                filtrarMunicipiosPorEstado(estadoDestino, $('#municipio_destino'));
+            }
         })
         .fail(function (xhr, status, error) {
             console.error("Error al cargar los datos:", error);
@@ -249,6 +324,32 @@ function dibujarSelectMuni(objtSelect) {
         .always(function () {
             Swal.close();
         })
+}
+
+function filtrarMunicipiosPorEstado(codEstado, objtSelectMunicipio, codMunicipioSeleccionado = null) {
+    const filtrados = listaMunicipios.filter(m => String(m.cod_estado) === String(codEstado));
+    let opciones = "";
+
+    $.each(filtrados, function (index, dato) {
+        opciones += `<option value="${dato.cod_municipio}">${dato.nombre_municipio}</option>`;
+    });
+
+    $(objtSelectMunicipio).html(opciones);
+
+    if (codMunicipioSeleccionado) {
+        $(objtSelectMunicipio).val(codMunicipioSeleccionado);
+    }
+}
+
+function seleccionarUbicacionPorMunicipio(codMunicipio, selectEstado, selectMunicipio) {
+    const muniEncontrado = listaMunicipios.find(m => String(m.cod_municipio) === String(codMunicipio));
+    if (muniEncontrado) {
+        selectEstado.val(muniEncontrado.cod_estado);
+        filtrarMunicipiosPorEstado(muniEncontrado.cod_estado, selectMunicipio, muniEncontrado.cod_municipio);
+    } else {
+        selectEstado.prop('selectedIndex', 0);
+        filtrarMunicipiosPorEstado(selectEstado.val(), selectMunicipio);
+    }
 }
 
 function AccionModal(boton) {
@@ -270,8 +371,10 @@ function AccionModal(boton) {
     const inputCodEnvio = $('#cod_envio');
     const inputCodUbiDespachoHidden = $('#cod_ubi_despacho_hidden');
     const inputCodUbiDestinoHidden = $('#cod_ubi_destino_hidden');
+    const selectEstadoDespacho = $('#estado_despacho');
     const selectMunicipioDespacho = $('#municipio_despacho');
     const inputDireccionDespacho = $('#direccion_despacho');
+    const selectEstadoDestino = $('#estado_destino');
     const selectMunicipioDestino = $('#municipio_destino');
     const inputDireccionDestino = $('#direccion_destino');
     const inputKilometraje = $('input#kilometraje');
@@ -313,9 +416,11 @@ function AccionModal(boton) {
     inputCodEnvio.val("");
     inputCodUbiDespachoHidden.val("");
     inputCodUbiDestinoHidden.val("");
-    selectMunicipioDespacho.val("").prop('selectedIndex', 0);
+    selectEstadoDespacho.prop('selectedIndex', 0);
+    filtrarMunicipiosPorEstado(selectEstadoDespacho.val(), selectMunicipioDespacho);
     inputDireccionDespacho.val("");
-    selectMunicipioDestino.val("").prop('selectedIndex', 0);
+    selectEstadoDestino.prop('selectedIndex', 0);
+    filtrarMunicipiosPorEstado(selectEstadoDestino.val(), selectMunicipioDestino);
     inputDireccionDestino.val("");
     inputKilometraje.val("");
     selectPrecioKilometraje.prop('selectedIndex', 0);
@@ -423,9 +528,9 @@ function AccionModal(boton) {
 
                 console.log(cod_ubi_despacho);
 
-                selectMunicipioDespacho.val(municipio_despacho);
+                seleccionarUbicacionPorMunicipio(municipio_despacho, selectEstadoDespacho, selectMunicipioDespacho);
                 inputDireccionDespacho.val(direccion_despacho);
-                selectMunicipioDestino.val(municipio_destino);
+                seleccionarUbicacionPorMunicipio(municipio_destino, selectEstadoDestino, selectMunicipioDestino);
                 inputDireccionDestino.val(direccion_destino);
                 inputKilometraje.val(kilometraje);
                 inputPrecioHidden.val(monto_total.toFixed(2));

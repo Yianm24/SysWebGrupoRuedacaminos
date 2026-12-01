@@ -21,14 +21,23 @@
                                             <div class="p-3 bg-light border rounded h-100">
                                                 <label for="direccion_despacho" class="form-label small fw-semibold text-secondary text-uppercase mb-2">Dirección de Origen</label>
 
-                                                <div class="mb-2">
-                                                    <select id="municipio_despacho" name="municipio_despacho" class="form-select form-select-sm" aria-label="Seleccionar Municipio">
+                                                <div class="row g-2 mb-2">
+                                                    <div class="col-12 col-sm-6">
+                                                        <label for="estado_despacho" class="form-label small text-muted mb-1">Estado</label>
+                                                        <select id="estado_despacho" name="estado_despacho" class="form-select form-select-sm bg-white" aria-label="Seleccionar Estado de Origen">
 
-                                                    </select>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-12 col-sm-6">
+                                                        <label for="municipio_despacho" class="form-label small text-muted mb-1">Municipio</label>
+                                                        <select id="municipio_despacho" name="municipio_despacho" class="form-select form-select-sm bg-white" aria-label="Seleccionar Municipio">
+
+                                                        </select>
+                                                    </div>
                                                 </div>
 
                                                 <div>
-                                                    <textarea id="direccion_despacho" name="direccion_despacho" class="form-control" rows="3" placeholder="Calle, número, punto de referencia..." required></textarea>
+                                                    <textarea id="direccion_despacho" name="direccion_despacho" class="form-control bg-white" rows="3" placeholder="Calle, número, punto de referencia..." required></textarea>
                                                 </div>
 
                                                 <input type="hidden" name="cod_ubi_despacho" id="cod_ubi_despacho_hidden" value="">
@@ -40,14 +49,23 @@
                                             <div class="p-3 bg-light border rounded h-100">
                                                 <label for="direccion_destino" class="form-label small fw-semibold text-secondary text-uppercase mb-2">Dirección de Destino</label>
 
-                                                <div class="mb-2">
-                                                    <select name="municipio_destino" id="municipio_destino" class="form-select form-select-sm" aria-label="Seleccionar Municipio Destino">
+                                                <div class="row g-2 mb-2">
+                                                    <div class="col-12 col-sm-6">
+                                                        <label for="estado_destino" class="form-label small text-muted mb-1">Estado</label>
+                                                        <select id="estado_destino" name="estado_destino" class="form-select form-select-sm bg-white" aria-label="Seleccionar Estado de Destino">
 
-                                                    </select>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-12 col-sm-6">
+                                                        <label for="municipio_destino" class="form-label small text-muted mb-1">Municipio</label>
+                                                        <select name="municipio_destino" id="municipio_destino" class="form-select form-select-sm bg-white" aria-label="Seleccionar Municipio Destino">
+
+                                                        </select>
+                                                    </div>
                                                 </div>
 
                                                 <div>
-                                                    <textarea id="direccion_destino" name="direccion_destino" class="form-control" rows="3" placeholder="Calle, número, punto de referencia..." required></textarea>
+                                                    <textarea id="direccion_destino" name="direccion_destino" class="form-control bg-white" rows="3" placeholder="Calle, número, punto de referencia..." required></textarea>
                                                 </div>
 
                                                 <input type="hidden" name="cod_ubi_destino" id="cod_ubi_destino_hidden" value="">
