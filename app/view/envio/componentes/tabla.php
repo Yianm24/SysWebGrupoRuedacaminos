@@ -6,7 +6,8 @@
                     <!-- <th class="ps-4">CODIGO</th> -->
                     <th>REMITENTE</th>
                     <th>DESTINATARIO</th>
-                    <th>DESTINO</th>
+                    <th>ESTADO</th>
+                    <th>DIRECCIÓN DESTINO</th>
                     <th>DESCRIPCIÓN</th>
                     <th>PESO TOTAL</th>
                     <th>STATUS</th>

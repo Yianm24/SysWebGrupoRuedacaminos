@@ -5,7 +5,9 @@
                 <tr>
                     <th class="ps-4">NOMBRE DEL MÉTODO</th>
                     <th class="ps-4">MONEDA AFILIADA</th>
+                     <?php if ($_SESSION['usuario']['rol'] == '6'): ?>
                     <th class="text-end pe-4">ACCIONES</th>
+                      <?php endif; ?>
                 </tr>
             </thead>
             <tbody>

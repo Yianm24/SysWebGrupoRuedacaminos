@@ -7,7 +7,9 @@
                     <th>KILOMETRAJE</th>
                     <th>PRECIO ($)</th>
                     <th class="text-center">ESTADO</th>
-                    <th class="pe-4 text-center">ACCIONES</th>
+                    <?php if ($_SESSION['usuario']['rol'] == '6'): ?>
+                        <th class="pe-4 text-center">ACCIONES</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody></tbody>
