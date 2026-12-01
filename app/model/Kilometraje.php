@@ -94,7 +94,7 @@ class Kilometraje extends Conexion
             $insert->bindValue(2, $this->monto_tarifa);
             $insert->bindValue(3, $this->estado);
             $insert->execute();
-            return json_encode(['status' => 'success', 'message' => 'La tarifa ha sido registrada correctamente.']);
+            return json_encode(['status' => 'success', 'message' => 'Registro de Precio de Kilometraje realizado exitosamente.']);
         } catch (\PDOException $e) {
             return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }
@@ -168,7 +168,7 @@ class Kilometraje extends Conexion
             $update->bindValue(3, $this->estado);
             $update->bindValue(4, $this->cod_preciokilometraje);
             $update->execute();
-            return json_encode(['status' => 'updated', 'message' => 'La tarifa ha sido modificada correctamente.']);
+            return json_encode(['status' => 'updated', 'message' => 'La tarifa ha sido actualizada exitosamente.']);
         } catch (\PDOException $e) {
             return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }
@@ -205,7 +205,7 @@ class Kilometraje extends Conexion
             $delete = $this->conexion->prepare($sentencia);
             $delete->bindValue(1, $this->cod_preciokilometraje);
             $delete->execute();
-            return json_encode(['status' => 'deleted', 'message' => 'La tarifa ha sido eliminada correctamente.']);
+            return json_encode(['status' => 'deleted', 'message' => 'La tarifa ha sido eliminada exitosamente.']);
         } catch (\PDOException $e) {
             return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }

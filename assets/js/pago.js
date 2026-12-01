@@ -315,7 +315,7 @@ $(document).ready(function () {
 
     const dataTable = datatableServer(tablaSelector, moduloActual, columnasPago);
     dataTable.order([0, 'desc']).draw();
-    
+
     function prepararYMostrarModal(modo, botonTrig) {
         if (!modalPago.length) return;
         montoInput = inicializarAutoNumeric('#monto_ingresado');
@@ -426,6 +426,20 @@ $(document).ready(function () {
                 };
 
                 const objModal = bootstrap.Modal.getInstance(modalPago[0]) || new bootstrap.Modal(modalPago[0]);
+
+                if (solicitud === "reembolsar") {
+                    const inicioEspera = Date.now();
+                    const timerTitulo = setInterval(() => {
+                        const $titulo = $('.swal2-popup.swal2-icon-success .swal2-title');
+                        if ($titulo.length && $titulo.text().trim() === "Registro exitoso!") {
+                            $titulo.text("Reembolso exitoso!");
+                            clearInterval(timerTitulo);
+                        } else if (Date.now() - inicioEspera > 5000) {
+                            clearInterval(timerTitulo);
+                        }
+                    }, 50);
+                }
+
                 ajaxEnvioDatosGlobal(moduloActual, solicitud, null, dataTable, datosObj, objModal, $btnSubmit);
             };
 
@@ -467,8 +481,8 @@ $(document).ready(function () {
                 }
             }
             enviarPago();
-            }
-        });
+        }
+    });
 
     $('#monto_ingresado').on('keyup input autoNumeric:rawValueModified', function () {
         calcularRestante();
@@ -625,7 +639,7 @@ $(document).ready(function () {
         evaluarBotonModificar();
     }
 
-function cargarListaPagosParaEditar(codEnvio, codPagoInicial) {
+    function cargarListaPagosParaEditar(codEnvio, codPagoInicial) {
         $('#editar_cod_envio_label').text(codEnvio);
         $('#tbodyPagosEditar').html('<tr><td colspan="4" class="text-center text-muted py-2">Cargando pagos del envío...</td></tr>');
         pagosEnvioEditarCache = [];
@@ -753,10 +767,10 @@ function cargarListaPagosParaEditar(codEnvio, codPagoInicial) {
             if (montoInput) montoInput.set('');
         });
         modalPago.on('shown.bs.modal', function () {
-        if (document.activeElement) document.activeElement.blur();
-        montoInput = inicializarAutoNumeric('#monto_ingresado');
-        calcularRestante();
-        evaluarBotonModificar();
+            if (document.activeElement) document.activeElement.blur();
+            montoInput = inicializarAutoNumeric('#monto_ingresado');
+            calcularRestante();
+            evaluarBotonModificar();
         });
     }
 

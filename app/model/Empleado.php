@@ -163,7 +163,7 @@ class Empleado extends Conexion
             $insert->bindValue(6, $this->cod_cargo);
             $insert->bindValue(7, $this->estado);
             $insert->execute();
-            return json_encode(['status' => 'success', 'message' => 'El empleado ha sido registrado correctamente.']);
+            return json_encode(['status' => 'success', 'message' => 'Empleado registrado exitosamente.']);
         } catch (\PDOException $e) {
             return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }
@@ -224,7 +224,7 @@ class Empleado extends Conexion
             $update->bindValue(7, $this->estado);
             $update->bindValue(8, $this->cod_empleado);
             $update->execute();
-            return json_encode(['status' => 'updated', 'message' => 'El empleado ha sido modificado correctamente.']);
+            return json_encode(['status' => 'updated', 'message' => 'Empleado modificado exitosamente.']);
         } catch (\PDOException $e) {
             return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }
@@ -248,7 +248,7 @@ class Empleado extends Conexion
             $delete = $this->conexion->prepare($sentencia);
             $delete->bindValue(1, $this->cod_empleado);
             $delete->execute();
-            return json_encode(['status' => 'deleted', 'message' => 'El empleado ha sido eliminado correctamente.']);
+            return json_encode(['status' => 'deleted', 'message' => 'Empleado eliminado exitosamente.']);
         } catch (\PDOException $e) {
             return json_encode(['status' => 'exception', 'message' => $e->getMessage()]);
         }
