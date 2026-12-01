@@ -30,9 +30,10 @@ switch ($solicitud) {
         exit();
 
     case 'consultar':
-        echo json_encode($kilometraje->obt_RegistrosKilometraje());
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+        $origenKilometraje = (stripos($referer, 'url=kilometraje') !== false);
+        echo json_encode($kilometraje->obt_RegistrosKilometraje(!$origenKilometraje));
         exit();
-
     case 'actualizar':
         $datosObt = json_decode(json_encode($_POST['datos'] ?? []), true);
         echo $kilometraje->actDatosKilometraje([

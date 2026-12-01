@@ -191,6 +191,16 @@ $(document).ready(function () {
         evaluarBotonModificar();
     });
 
+    $('#formEmpleado').on('keydown', 'input, select', function (event) {
+    if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA') {
+        event.preventDefault();
+        evaluarBotonModificar();
+        if (!$('#btnSubmitModal').prop('disabled')) {
+            $('#formEmpleado').trigger('submit');
+            }
+        }
+    });
+
     function getEstadoSwitchEmpleado() {
         return $('#estado_empleado').is(':checked') ? 1 : 0;
     }
@@ -267,13 +277,6 @@ $(document).ready(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 ajaxEnvioDatosGlobal(moduloActual, 'eliminar', ajaxConsultarEmpleado, dataTable, { cod_empleado: idEmpleado }, null, null);
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-                swalWithBootstrapButtons.fire({
-                    title: "Cancelado",
-                    text: "Eliminación cancelada.",
-                    icon: "error",
-                    didOpen: () => { if (document.activeElement) document.activeElement.blur(); }
-                });
             }
         });
     });

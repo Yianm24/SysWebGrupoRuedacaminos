@@ -103,6 +103,7 @@ function datatableServer(idTabla, modulo, colunms) {
 }
 
 function ajaxEnvioDatosGlobal(moduloNombre, solicitud, funcConsultar, objTabla = null, datos = null, modal = null, btnEnviar = null) {
+    const estadosExito = ['success', 'updated', 'deleted'];
 
     $.ajax({
         url: `index.php?url=${moduloNombre}`,
@@ -113,9 +114,8 @@ function ajaxEnvioDatosGlobal(moduloNombre, solicitud, funcConsultar, objTabla =
             datos: datos
         },
         beforeSend: function () {
-            if (modal != null) {
-                modal.hide();
-                $(btnEnviar).attr("disabled", true);
+            if (btnEnviar != null) {
+                $(btnEnviar).prop("disabled", true);
             }
             Swal.fire({
                 title: 'Procesando...',
@@ -130,26 +130,36 @@ function ajaxEnvioDatosGlobal(moduloNombre, solicitud, funcConsultar, objTabla =
     })
         .done(function (response) {
             console.log("Respuesta del servidor:", response);
-            mostrarAlerta(response.status, response.message);
+            Swal.close();
 
-            if (typeof funcConsultar === "function") {
-                // Cuando se usa instanciarDatatableGlobal + dibujarTabla
-                funcConsultar(objTabla);
-            } else if (objTabla != null && objTabla.ajax && typeof objTabla.ajax.reload === "function") {
-                // Cuando funcConsultar es null y se usa datatableServer (serverSide)
-                objTabla.ajax.reload(null, false);
+            const estado = response ? response.status : 'error';
+            const esExito = estadosExito.includes(estado);
+
+            if (esExito && modal != null && typeof modal.hide === 'function') {
+                modal.hide();
+            }
+
+            mostrarAlerta(estado, response ? response.message : 'Respuesta inválida del servidor.');
+
+            if (esExito) {
+                if (typeof funcConsultar === "function") {
+                    funcConsultar(objTabla);
+                } else if (objTabla != null && objTabla.ajax && typeof objTabla.ajax.reload === "function") {
+                    objTabla.ajax.reload(null, false);
+                }
             }
         })
         .fail(function (xhr, status, error) {
+            Swal.close();
             console.error("Error al cargar los datos:", error);
             console.log("Respuesta cruda del servidor:", xhr.responseText);
+            mostrarAlerta("error", "Ocurrió un error al comunicarse con el servidor.");
         })
         .always(function () {
             if (btnEnviar != null) {
                 $(btnEnviar).prop("disabled", false);
             }
         });
-
 }
 
 function mostrarAlerta(status, mensaje) {
