@@ -79,6 +79,32 @@ try {
     $datosDashboard['ultimos_envios'] = $db->query($sqlUltimos)->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
 }
+//Manual de usuario desde Dashboard
+if (isset($_GET['manual'])) {
+    $rutaPdf = __DIR__ . '/../../assets/manual/Manual de usuario del sistema.pdf';
+
+    if (!is_file($rutaPdf)) {
+        http_response_code(404);
+        header('Content-Type: text/plain; charset=UTF-8');
+        echo 'No se encontró el archivo PDF del manual de usuario.';
+        exit;
+    }
+
+    if (ob_get_level()) {
+        ob_end_clean();
+    }
+
+    $nombreArchivo = 'Manual_Usuario_Grupo_RuedaCaminos.pdf';
+
+    header('Content-Type: application/pdf');
+    header('Content-Disposition: inline; filename="' . $nombreArchivo . '"');
+    header('Content-Length: ' . (string) filesize($rutaPdf));
+    header('Accept-Ranges: bytes');
+    header('X-Content-Type-Options: nosniff');
+
+    readfile($rutaPdf);
+    exit;
+}
 
 include 'app/view/layout/header.php';
 include 'app/view/dashboard/indexView.php';

@@ -146,7 +146,7 @@ $despachosPendientes = $datosDashboard['despachos_pendientes'] ?? 0;
     </div>
 
     <div class="col-md-4 mb-4">
-        <div class="card h-100 shadow-sm">
+        <div class="card shadow-sm mb-4">
             <div class="card-header bg-white">
                 <h5 class="mb-0"><i class="bi bi-wrench-adjustable text-warning me-2"></i>Alertas de Flota</h5>
             </div>
@@ -171,5 +171,18 @@ $despachosPendientes = $datosDashboard['despachos_pendientes'] ?? 0;
                 </div>
             </div>
         </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-book-half text-primary me-2"></i>Manual de Usuario</h5>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-3">Consulta el manual del sistema de <strong>Grupo RuedaCaminos C.A.</strong></p>
+                <div class="text-center">
+                    <a href="?url=dashboard&manual=ver" target="_blank" class="btn btn-primary btn-sm px-4">
+                        <i class="bi bi-eye me-1"></i> Ver
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
