@@ -7,12 +7,14 @@ $(document).ready(function () {
     dibujarTabla(miTabla);
 
     const modal = $('#carouselEnvio');
+    const modalCotizar = $('#cotizarEnvio');
+    let cotizacionPendiente = null;
 
     const selectEstado_dest = $('select#estado_destino');
     const selectEstado_desp = $('select#estado_despacho');
     const selectMuni_dest = $('select#municipio_destino');
     const selectMuni_desp = $('select#municipio_despacho');
-    const selectModal_precioK = $('select#precio_kilometraje');
+    const selectModal_precioK = $('select#precio_kilometraje, select#cotizar_precio_kilometraje');
 
     dibujarSelectEstado($('select#estado_despacho, select#estado_destino'));
     cargarMunicipios();
@@ -32,6 +34,14 @@ $(document).ready(function () {
             const boton = event.relatedTarget;
             if (typeof AccionModal === "function") {
                 AccionModal(boton);
+            }
+            if (cotizacionPendiente) {
+                if (cotizacionPendiente.cod_preciokilometraje) {
+                    $('#precio_kilometraje').val(cotizacionPendiente.cod_preciokilometraje);
+                }
+                $('input[name="kilometraje"]').val(cotizacionPendiente.kilometraje);
+                calcularPrecioEstimado();
+                cotizacionPendiente = null;
             }
         });
 
@@ -79,6 +89,42 @@ $(document).ready(function () {
             const objmodal = bootstrap.Modal.getInstance(modal[0]) ?? null;
 
             ajaxEnvioDatosGlobal('envio', solicitud, dibujarTabla, miTabla, datos, objmodal, btnEnviar);
+        });
+    }
+
+    if (modalCotizar.length) {
+        $('#formCotizar').on('submit', function (event) {
+            event.preventDefault();
+        });
+
+        modalCotizar.on('show.bs.modal', () => {
+            $('#cotizar_kilometraje').val('');
+            $('#cotizar_precio_kilometraje').prop('selectedIndex', 0);
+            $('#cotizar_precio_envio').text('0.00');
+        });
+
+        $('#cotizar_kilometraje').on('input', calcularCotizacion);
+        $('#cotizar_precio_kilometraje').on('change', calcularCotizacion);
+
+        $('#btnCrearDesdeCotizacion').on('click', function () {
+            const btnCrear = this;
+            const rawKm = $('#cotizar_kilometraje').val();
+            const kmNumerico = parseFloat(rawKm);
+            const kilometraje = rawKm !== '' && !isNaN(kmNumerico) ? Math.max(0, kmNumerico) : '';
+
+            cotizacionPendiente = {
+                kilometraje: kilometraje,
+                cod_preciokilometraje: $('#cotizar_precio_kilometraje').val()
+            };
+
+            const modalCotizarInstance = bootstrap.Modal.getOrCreateInstance(modalCotizar[0]);
+            const modalEnvioInstance = bootstrap.Modal.getOrCreateInstance(modal[0]);
+
+            modalCotizar.off('hidden.bs.modal.desdeCotizar').one('hidden.bs.modal.desdeCotizar', () => {
+                modalEnvioInstance.show(btnCrear);
+            });
+
+            modalCotizarInstance.hide();
         });
     }
 
@@ -679,6 +725,15 @@ function calcularPrecioEstimado() {
 
     $('#formEnvio #precio_envio').text(costoEnvio.toFixed(2));
     $('#formEnvio #precio_envio_hidden').val(costoEnvio.toFixed(2));
+}
+
+function calcularCotizacion() {
+    const kilometraje = Math.max(0, parseFloat($('#cotizar_kilometraje').val()) || 0);
+    const opcionSeleccionada = $('#cotizar_precio_kilometraje option:selected');
+    const tarifa = parseFloat(opcionSeleccionada.data('tarifa') ?? opcionSeleccionada.text()) || 0;
+    const costoEnvio = kilometraje * tarifa;
+
+    $('#cotizar_precio_envio').text(costoEnvio.toFixed(2));
 }
 
 $('input[name="kilometraje"]').on('input', calcularPrecioEstimado);
