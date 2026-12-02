@@ -34,16 +34,14 @@ class Vehiculo extends Conexion
             $sentencia = "SELECT COUNT(*) FROM vehiculo WHERE placa = ? AND estado = 1;";
             $count = $this->conexion->prepare($sentencia);
             $count->bindValue(1, $placa);
-            $count->execute();
-            return $count->fetchColumn() > 0;
         } else {
             $sentencia = "SELECT COUNT(*) FROM vehiculo WHERE placa = ? AND cod_vehiculo != ? AND estado = 1;";
             $count = $this->conexion->prepare($sentencia);
             $count->bindValue(1, $placa);
             $count->bindValue(2, $cod_vehiculo);
-            $count->execute();
-            return $count->fetchColumn() > 0;
         }
+        $count->execute();
+        return $count->fetchColumn() > 0;
     }
 
     public function regDatosVehiculo(array $campos, array $patrones)
@@ -57,6 +55,10 @@ class Vehiculo extends Conexion
             if (!is_bool($evaluacionDatos)) {
                 return $evaluacionDatos;
             } else {
+
+                if ($this->verificarVehiculoDuplicado($datosLimpiados[0])) {
+                    return json_encode(['status' => 'exists', 'message' => 'El Vehiculo se encuentra registrado']);
+                }
                 $this->placa = strtoupper($datosLimpiados[0]);
                 $this->color = $this->formatearPalabra($datosLimpiados[1]);
                 $this->anio = $datosLimpiados[2];
@@ -129,6 +131,10 @@ class Vehiculo extends Conexion
             if (!is_bool($evaluacionDatos)) {
                 return $evaluacionDatos;
             } else {
+
+                if ($this->verificarVehiculoDuplicado($datosLimpiados[1], $datosLimpiados[7])) {
+                    return json_encode(['status' => 'exists', 'message' => 'El Vehiculo se encuentra registrado']);
+                }
                 $this->cod_vehiculo = $datosLimpiados[0];
                 $this->placa = strtoupper($datosLimpiados[1]);
                 $this->color = $this->formatearPalabra($datosLimpiados[2]);
