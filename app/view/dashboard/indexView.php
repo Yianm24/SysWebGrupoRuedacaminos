@@ -17,77 +17,77 @@ $despachosPendientes = $datosDashboard['despachos_pendientes'] ?? 0;
 
 <div class="row">
     <div class="col-md-3 mb-4">
-        <div class="card bg-primary text-white h-100 shadow">
+        <div class="card rc-kpi-card rc-kpi-amber h-100">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="text-uppercase fw-bold mb-2">Envíos Agendados</h6>
-                        <h2 class="mb-0"><?= (int) $enviosAgendados ?></h2>
+                        <h6 class="text-uppercase fw-bold rc-kpi-label mb-2">Envíos Agendados</h6>
+                        <h2 class="rc-kpi-value mb-0"><?= (int) $enviosAgendados ?></h2>
                     </div>
-                    <div>
-                        <i class="bi bi-box-seam fs-1 opacity-50"></i>
+                    <div class="rc-kpi-icon">
+                        <i class="bi bi-box-seam"></i>
                     </div>
                 </div>
             </div>
-            <div class="card-footer bg-transparent border-top border-white border-opacity-25 text-end">
-                <a href="?url=envio" class="text-white text-decoration-none small">Ver detalles <i class="bi bi-arrow-right"></i></a>
+            <div class="card-footer rc-kpi-footer text-end">
+                <a href="?url=envio" class="rc-kpi-link text-decoration-none small">Ver detalles <i class="bi bi-arrow-right"></i></a>
             </div>
         </div>
     </div>
 
     <div class="col-md-3 mb-4">
-        <div class="card bg-success text-white h-100 shadow">
+        <div class="card rc-kpi-card rc-kpi-sage h-100">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="text-uppercase fw-bold mb-2">Ingresos Mes</h6>
-                        <h2 class="mb-0">$<?= number_format((float) $ingresosMes, 2, '.', ',') ?></h2>
+                        <h6 class="text-uppercase fw-bold rc-kpi-label mb-2">Ingresos Mes</h6>
+                        <h2 class="rc-kpi-value mb-0"><?= '$' . number_format((float) $ingresosMes, 2, '.', ',') ?></h2>
                     </div>
-                    <div>
-                        <i class="bi bi-wallet2 fs-1 opacity-50"></i>
+                    <div class="rc-kpi-icon">
+                        <i class="bi bi-wallet2"></i>
                     </div>
                 </div>
             </div>
-            <div class="card-footer bg-transparent border-top border-white border-opacity-25 text-end">
-                <a href="?url=pago" class="text-white text-decoration-none small">Ver detalles <i class="bi bi-arrow-right"></i></a>
+            <div class="card-footer rc-kpi-footer text-end">
+                <a href="?url=pago" class="rc-kpi-link text-decoration-none small">Ver detalles <i class="bi bi-arrow-right"></i></a>
             </div>
         </div>
     </div>
 
     <div class="col-md-3 mb-4">
-        <div class="card bg-warning text-dark h-100 shadow">
+        <div class="card rc-kpi-card rc-kpi-sand h-100">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="text-uppercase fw-bold mb-2">Vehículos en Ruta</h6>
-                        <h2 class="mb-0"><?= (int) $vehiculosEnRuta ?></h2>
+                        <h6 class="text-uppercase fw-bold rc-kpi-label mb-2">Vehículos en Ruta</h6>
+                        <h2 class="rc-kpi-value mb-0"><?= (int) $vehiculosEnRuta ?></h2>
                     </div>
-                    <div>
-                        <i class="bi bi-truck fs-1 opacity-50"></i>
+                    <div class="rc-kpi-icon">
+                        <i class="bi bi-truck"></i>
                     </div>
                 </div>
             </div>
-            <div class="card-footer bg-transparent border-top border-dark border-opacity-25 text-end">
-                <a href="?url=despacho" class="text-dark text-decoration-none small">Ver detalles <i class="bi bi-arrow-right"></i></a>
+            <div class="card-footer rc-kpi-footer text-end">
+                <a href="?url=despacho" class="rc-kpi-link text-decoration-none small">Ver detalles <i class="bi bi-arrow-right"></i></a>
             </div>
         </div>
     </div>
 
     <div class="col-md-3 mb-4">
-        <div class="card bg-info text-white h-100 shadow">
+        <div class="card rc-kpi-card rc-kpi-slate h-100">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="text-uppercase fw-bold mb-2">Clientes Activos</h6>
-                        <h2 class="mb-0"><?= (int) $clientesActivos ?></h2>
+                        <h6 class="text-uppercase fw-bold rc-kpi-label mb-2">Clientes Activos</h6>
+                        <h2 class="rc-kpi-value mb-0"><?= (int) $clientesActivos ?></h2>
                     </div>
-                    <div>
-                        <i class="bi bi-people-fill fs-1 opacity-50"></i>
+                    <div class="rc-kpi-icon">
+                        <i class="bi bi-people-fill"></i>
                     </div>
                 </div>
             </div>
-            <div class="card-footer bg-transparent border-top border-white border-opacity-25 text-end">
-                <a href="?url=cliente" class="text-white text-decoration-none small">Ver detalles <i class="bi bi-arrow-right"></i></a>
+            <div class="card-footer rc-kpi-footer text-end">
+                <a href="?url=cliente" class="rc-kpi-link text-decoration-none small">Ver detalles <i class="bi bi-arrow-right"></i></a>
             </div>
         </div>
     </div>
@@ -151,21 +151,21 @@ $despachosPendientes = $datosDashboard['despachos_pendientes'] ?? 0;
                 <h5 class="mb-0"><i class="bi bi-wrench-adjustable text-warning me-2"></i>Alertas de Flota</h5>
             </div>
             <div class="card-body">
-                <div class="alert alert-warning border-start border-warning border-4 mb-3" role="alert">
-                    <div class="d-flex">
-                        <i class="bi bi-truck fs-4 me-3"></i>
+                <div class="alert rc-alert-yellow mb-3" role="alert">
+                    <div class="d-flex align-items-start">
+                        <i class="bi bi-truck fs-4 me-3 text-dark"></i>
                         <div>
                             <h6 class="alert-heading fw-bold mb-1">Flota Operativa: <?= (int) $totalVehiculos ?></h6>
-                            <p class="mb-0 small">Vehículos en ruta actualmente: <?= (int) $vehiculosEnRuta ?>.</p>
+                            <p class="mb-0 small text-muted">Vehículos en ruta actualmente: <?= (int) $vehiculosEnRuta ?>.</p>
                         </div>
                     </div>
                 </div>
-                <div class="alert alert-info border-start border-info border-4 mb-0" role="alert">
-                    <div class="d-flex">
-                        <i class="bi bi-boxes fs-4 me-3"></i>
+                <div class="alert rc-alert-dark mb-0" role="alert">
+                    <div class="d-flex align-items-start">
+                        <i class="bi bi-boxes fs-4 me-3 text-dark"></i>
                         <div>
                             <h6 class="alert-heading fw-bold mb-1">Despachos Pendientes: <?= (int) $despachosPendientes ?></h6>
-                            <p class="mb-0 small">Control de salidas y asignaciones de flota en tiempo real.</p>
+                            <p class="mb-0 small text-muted">Control de salidas y asignaciones de flota en tiempo real.</p>
                         </div>
                     </div>
                 </div>

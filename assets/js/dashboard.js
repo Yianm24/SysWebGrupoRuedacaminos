@@ -56,7 +56,7 @@ $(document).ready(function () {
                 showCancelButton: true,
                 confirmButtonText: "Ir a Envíos",
                 cancelButtonText: "Cerrar",
-                confirmButtonColor: "#0d6efd",
+                confirmButtonColor: "#111315",
             }).then((result) => {
                 if (result.isConfirmed) {
                     window.location.href = "?url=envio";
