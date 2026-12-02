@@ -23,18 +23,22 @@ class Modelo extends Conexion
         parent::__construct();
     }
 
-    public function verificarModeloDuplicado($nombre, $marca, $cod_modelo = null)
+    private function verificarModeloDuplicado($nombre, $marca, $cod_modelo = null)
     {
         $this->formatearPalabra($nombre);
         if ($cod_modelo === null) {
             $sentencia = "SELECT COUNT(*) FROM modelo WHERE nombre = ? AND cod_marca = ?";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $nombre);
+            $count->bindValue(2, $marca);
         } else {
             $sentencia = "SELECT COUNT(*) FROM modelo WHERE nombre = ? AND cod_marca = ? AND cod_modelo != ? AND estado = 1";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $nombre);
+            $count->bindValue(2, $marca);
+            $count->bindValue(3, $cod_modelo);
         }
-        $count = $this->conexion->prepare($sentencia);
-        $count->bindValue(1, $nombre);
-        $count->bindValue(2, $marca);
-        $count->bindValue(3, $cod_modelo);
+
         $count->execute();
         return $count->fetchColumn() > 0;
     }
@@ -49,6 +53,10 @@ class Modelo extends Conexion
             if (!is_bool($evaluacionDatos)) {
                 return $evaluacionDatos;
             } else {
+
+                if ($this->verificarModeloDuplicado($datosLimpiados[0], $datosLimpiados[1])) {
+                    return json_encode(['status' => 'exists', 'message' => 'El Metodo de Pago se encuentra registrado']);
+                }
                 $this->nombre = strtoupper($datosLimpiados[0]);
                 $this->marca = $datosLimpiados[1];
                 $this->estado = 1;
@@ -109,6 +117,9 @@ class Modelo extends Conexion
                 return $evaluacionDatos;
             } else {
 
+                if ($this->verificarModeloDuplicado(strtoupper($datosLimpiados[1]), $datosLimpiados[2], $datosLimpiados[0])) {
+                    return json_encode(['status' => 'exists', 'message' => 'El Modelo se encuentra registrado']);
+                }
                 $this->cod_modelo = $datosLimpiados[0];
                 $this->nombre = strtoupper($datosLimpiados[1]);
                 $this->marca = $datosLimpiados[2];
