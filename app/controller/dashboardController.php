@@ -60,6 +60,7 @@ try {
                         e.fecha,
                         c.razon_social,
                         c.apellido,
+                        c.tipo_documento AS tipo_doc,
                         COALESCE(m.nombre, u.descripcion, 'No especificado') AS destino
                     FROM envio e
                     LEFT JOIN participante_envio pe

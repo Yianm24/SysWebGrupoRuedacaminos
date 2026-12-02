@@ -74,11 +74,13 @@
                         <div class="row mb-3">
                             <div class="col-md-6 mb-3 mb-md-0">
                                 <label for="telefono" class="form-label">Teléfono</label>
-                                <input type="tel" class="form-control" id="telefono" name="telefono" placeholder="+58 414 1234567">
+                                <input type="tel" class="form-control input-evaluar solo-numeros" id="telefono" name="telefono" placeholder="+58 414 1234567">
+                                <span id="mensaje-error" class="text-danger ms-3"></span>
                             </div>
                             <div class="col-md-6">
                                 <label for="correo" class="form-label">Correo Electrónico</label>
-                                <input type="email" class="form-control" id="correo" name="email" placeholder="ejemplo@correo.com">
+                                <input type="email" class="form-control input-evaluar correo-electronico" id="correo" name="email" placeholder="ejemplo@correo.com">
+                                <span id="mensaje-error" class="text-danger ms-3"></span>
                             </div>
                         </div>
 
@@ -88,7 +90,7 @@
 
                 <footer class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="submit" name="tipoSolicitud" value="registrar" class="btn btn-primary"><i class="bi bi-save"></i> Registrar</button>
+                    <button type="button" name="tipoSolicitud" value="registrar" class="btn btn-primary"><i class="bi bi-save"></i> Registrar</button>
                 </footer>
             </form>
         </div>

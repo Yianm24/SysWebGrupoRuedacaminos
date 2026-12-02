@@ -7,14 +7,14 @@ if (session_status() == PHP_SESSION_NONE) {
 
 $solicitud = $_POST['tipoSolicitud'] ?? '';
 
-if (!isset($_SESSION['usuario']) || ($_SESSION['usuario']['rol'] ?? 0) != 6) {
+/* if (!isset($_SESSION['usuario']) || ($_SESSION['usuario']['rol'] ?? 0) != 6) {
     if (!empty($solicitud)) {
         echo json_encode(['status' => 'error', 'message' => 'No autorizado']);
         exit();
     }
     header('Location: index.php');
     exit();
-}
+} */
 
 use App\Model\Kilometraje;
 
