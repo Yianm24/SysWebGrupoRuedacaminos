@@ -170,7 +170,7 @@ function limpiarInputModal() {
 
 function dibujarTabla(objTable, codDespacho = null) {
   const modulo = 'despacho';
-  ajaxCntParametroGlobal(modulo,{codDespacho:codDespacho},(response) => {
+  ajaxCntParametroGlobal(modulo, { codDespacho: codDespacho }, (response) => {
 
     objTable.clear();
 
@@ -199,8 +199,8 @@ function dibujarTabla(objTable, codDespacho = null) {
           "<strong>DCH-" + dato.cod_despacho + "</strong>",
           dato.fecha_salida,
           dato.total_envios,
-          dato.nombre_chofer+" "+dato.apellido_chofer,
-          dato.placa_vehiculo +" "+dato.modelo_vehiculo,
+          dato.nombre_chofer + " " + dato.apellido_chofer,
+          dato.placa_vehiculo + " " + dato.modelo_vehiculo,
           dato.estatus,
           botones
         ])
@@ -213,16 +213,25 @@ function dibujarTabla(objTable, codDespacho = null) {
 
 }
 
-function modificarDespacho(codDespacho){
+function modificarDespacho(codDespacho) {
   const modulo = 'despacho';
-  ajaxCntParametroGlobal(modulo,{codDespacho:codDespacho},(response) => {
+  ajaxCntParametroGlobal(modulo, { codDespacho: codDespacho }, (response) => {
 
-   datosForaneos(response);
+    datosForaneos(response);
 
   })
 }
 
 function crearFilaEnvio(dato, marcado = false) {
+
+  let apellido;
+
+  if (dato.dest_tipo_doc == "V" || dato.dest_tipo_doc == "E") {
+    apellido = dato.dest_apellido; "";
+  } else {
+    apellido = "";
+  }
+
   return `
     <tr class="align-middle fila-envio-disponible">
       <td class="ps-3">
@@ -235,7 +244,7 @@ function crearFilaEnvio(dato, marcado = false) {
         ${dato.cod_envio}
       </td>
       <td class="fw-medium text-dark">
-        ${dato.dest_nombre} ${dato.dest_apellido}
+        ${dato.dest_nombre} ${apellido}
       </td>
       <td>
         <span class="fw-small text-dark"><i class="bi bi-geo-alt text-danger me-1"></i>${dato.estado_destino}-${dato.municipio_destino}</span>

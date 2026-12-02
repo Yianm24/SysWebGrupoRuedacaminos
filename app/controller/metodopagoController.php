@@ -14,7 +14,7 @@ switch ($solicitud) {
         $datosAjax = json_decode(json_encode($_POST['datos']), true);
 
         $patronesAUsar = ['solo-letras', 'solo-numeros'];
-        $resultado = $metodo->regDatosMetodoPago([$datosAjax['nombre_metodopago'], $datosAjax['cod_moneda']], $patr);
+        $resultado = $metodo->regDatosMetodoPago([$datosAjax['nombre_metodopago'], $datosAjax['cod_moneda']], $patronesAUsar);
         echo $resultado;
         exit();
         break;

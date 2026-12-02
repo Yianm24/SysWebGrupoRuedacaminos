@@ -114,7 +114,13 @@ $despachosPendientes = $datosDashboard['despachos_pendientes'] ?? 0;
                             <?php if (!empty($ultimosEnvios)): ?>
                                 <?php foreach ($ultimosEnvios as $envio): ?>
                                     <?php
-                                    $nombreCliente = trim(($envio['razon_social'] ?? '') . ' ' . ($envio['apellido'] ?? ''));
+
+                                    if($envio['tipo_doc']=='V'||$envio['tipo_doc']=='E'){
+                                        $apellido = $envio['apellido'];
+                                    }else{
+                                        $apellido = '';
+                                    }
+                                    $nombreCliente = trim(($envio['razon_social'] ?? '') . ' ' . ($apellido ?? ''));
                                     if ($nombreCliente === '') {
                                         $nombreCliente = 'Sin cliente asignado';
                                     }
