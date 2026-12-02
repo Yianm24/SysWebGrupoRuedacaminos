@@ -6,7 +6,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </header>
 
-            <form action="#" method="POST" id="formGastoDespacho">
+            <form action="?url=gastodespacho" method="POST">
                 <div class="modal-body">
                     <input type="hidden" id="cod_gasto_despacho" name="cod_gasto_despacho">
 
