@@ -33,8 +33,8 @@ class Reporte
                     <meta charset='UTF-8'>
                     <style>
                         body { font-family: Helvetica, Arial, sans-serif; color: #1e293b; margin: 30px; }
-                        header { border-bottom: 2px solid #4f46e5; padding-bottom: 12px; margin-bottom: 20px; }
-                        h1 { color: #4f46e5; font-size: 20px; margin: 0; }
+                        header { border-bottom: 3px solid #eab308; padding-bottom: 12px; margin-bottom: 20px; }
+                        h1 { color: #111315; font-size: 20px; margin: 0; }
                         .fecha { font-size: 11px; color: #64748b; margin-top: 4px; }
                         table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12px; }
                         th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
