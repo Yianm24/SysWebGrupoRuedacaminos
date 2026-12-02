@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 30-11-2026 a las 23:14:35
+-- Tiempo de generación: 02-12-2026 a las 16:25:41
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -71,7 +71,8 @@ INSERT INTO `cambio_moneda` (`cod_cambio`, `tasa`, `fecha`, `cod_moneda`, `estad
 (9, 757.23, '2026-07-06 14:16:09', 4, 1),
 (11, 917.45, '2026-11-25 16:32:25', 1, 1),
 (12, 987.77, '2026-11-25 16:32:49', 4, 1),
-(13, 1017.22, '2026-11-25 16:33:17', 3, 1);
+(13, 1017.22, '2026-11-25 16:33:17', 3, 1),
+(14, 1200, '2026-12-02 11:24:24', 3, 1);
 
 -- --------------------------------------------------------
 
@@ -93,7 +94,7 @@ INSERT INTO `cargo` (`cod_cargo`, `nombre`, `estado`) VALUES
 (1, 'administracion', 1),
 (2, 'contaduria', 1),
 (3, 'presidencia', 1),
-(4, 'chofer', 1),
+(4, 'Chofer', 1),
 (5, 'Seguridad', 1);
 
 -- --------------------------------------------------------
@@ -120,11 +121,12 @@ CREATE TABLE `cliente` (
 INSERT INTO `cliente` (`cod_cliente`, `doc_identidad`, `razon_social`, `apellido`, `telefono`, `email`, `tipo_documento`, `estado`) VALUES
 (1, 30324703, 'Maria', 'Perez', '04125452001', 'malau200104@gmail.com', 'V', 1),
 (2, 30353577, 'Yancarlos', 'Camacaro', '04245188451', 'yancamacaro@gmail.com', 'V', 1),
-(3, 298061260, 'transnorte', '', '02518861594', 'malau200104@gmail.com', 'J', 1),
-(4, 888911, 'uptaeb', '', '05050', 'malau200104@gmail.com', 'G', 1),
+(3, 298061260, 'transnorte', '298061260transnorte', '02518861594', 'transnorte2026@gmail.com', 'J', 1),
+(4, 12345678, 'uptaeb', '12345678uptaeb', '02511234121', 'uptaeb@edu.ve', 'G', 1),
 (5, 30405439, 'Jose', 'Mogollon', '04123004000', 'jfabremogollon@gmail.com', 'V', 1),
-(6, 12500290, 'Lupita', 'Dalecio', '03232323233', 'lupidale@gmail.com', 'V', 1),
-(7, 14860059, 'Farma Cruz Roja', '', '04125452001', 'farmacruzroja@gmail.com', 'J', 1);
+(6, 12500290, 'Lupita', 'Dalecio', '02517884512', 'lupidale@gmail.com', 'V', 1),
+(7, 14860059, 'Farma Cruz Roja', '', '04125452001', 'farmacruzroja@gmail.com', 'J', 1),
+(8, 13267915, 'Laura', 'Oropeza', '04265541233', 'lafer2001@gmail.com', 'V', 1);
 
 -- --------------------------------------------------------
 
@@ -146,22 +148,8 @@ CREATE TABLE `cuenta_banco` (
 --
 
 INSERT INTO `cuenta_banco` (`cod_cuenta`, `propietario`, `etiqueta`, `numero_cuenta`, `cod_banco`, `estado`) VALUES
-(1, 'Oswaldo', 'P2P', '5454', 2, 0),
-(2, '04123838383', '', '0112', 2, 0),
-(3, '04123838383', 'Popular', '0103', 1, 0),
-(4, '415263', '', '7894', 2, 0),
-(5, 'Ruben Perez', 'Pago Movil', '1234', 3, 0),
-(6, 'Prueba', 'Transferencia', '1212', 2, 0),
-(7, 'Prueba2', 'Pagomovil', '5555', 1, 0),
-(8, 'Maria Oropeza', 'MovilPago', '4545', 1, 0),
-(9, 'Praba', 'P2P', '0103', 1, 0),
-(10, 'YOMYOM', 'P2P', '0103', 1, 0),
-(11, 'Hola', 'PagoMV', '5666', 1, 0),
-(12, 'YAN', 'POL', '0103', 1, 0),
-(13, 'Ruben', 'Popular', '8904', 1, 0),
-(14, 'YAN', 'MOlgol', '5656', 2, 0),
-(15, 'Laura Oropeza', 'corriente', '9804', 3, 1),
-(16, 'Ruben Perez', 'corriente', '0392', 4, 1);
+(1, 'Laura Oropeza', 'Pago Movil', '123', 6, 1),
+(2, 'Ruben Perez', 'Transferencia', '0111', 3, 1);
 
 -- --------------------------------------------------------
 
@@ -179,6 +167,15 @@ CREATE TABLE `despacho` (
   `estatus` enum('PENDIENTE','ENTREGADO','ANULADO','EN DESPACHO') NOT NULL,
   `estado` tinyint(4) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `despacho`
+--
+
+INSERT INTO `despacho` (`cod_despacho`, `cod_empleado`, `cod_vehiculo`, `fecha_salida`, `hora_salida`, `fecha_entrega`, `estatus`, `estado`) VALUES
+(1, 4, 1, '2026-12-03', '18:32:00', '0000-00-00 00:00:00', 'PENDIENTE', 1),
+(2, 4, 2, '2026-12-04', '17:31:00', '0000-00-00 00:00:00', 'PENDIENTE', 1),
+(5, 5, 1, '2026-12-10', '22:28:00', '0000-00-00 00:00:00', 'PENDIENTE', 1);
 
 -- --------------------------------------------------------
 
@@ -213,7 +210,6 @@ INSERT INTO `detalle_pago` (`cod_detallepago`, `referencia`, `cod_metodopago`, `
 (17, 3, 1, 3, 2881.66),
 (18, 4, 1, 4, 31271.30),
 (19, 5, 1, 1, 40000.00),
-(20, 6, 5, 4, 0.54),
 (21, 3899, 2, 2, 27523.50),
 (22, 232233, 1, 6, 5000.00),
 (23, 2122, 1, 2, 2293.63),
@@ -255,9 +251,9 @@ INSERT INTO `empleado` (`cod_empleado`, `cedula`, `nombre`, `apellido`, `telefon
 (2, '29201408', 'Juan', 'Pérez', '04242550034', '04123565656', 2, 1),
 (3, '30300100', 'María', 'Pérez', '04242550038', '04223568080', 1, 1),
 (4, '22800120', 'Antonio', 'Requena', '04161356060', '04128788481', 4, 1),
-(15152, '12852296', 'Ruben', 'Perez', '04125114443', '', 4, 1),
-(15153, '13267915', 'Laura', 'Oropeza', '04265541233', '', 3, 1),
-(15154, '7308028', 'Esteban', 'Oropeza', '04265541233', '', 5, 1);
+(5, '12852296', 'Ruben', 'Perez', '04125114443', '', 4, 1),
+(6, '13267915', 'Laura', 'Oropeza', '04265541233', '', 3, 1),
+(7, '7308028', 'Esteban', 'Oropeza', '04265541233', '', 5, 1);
 
 -- --------------------------------------------------------
 
@@ -287,8 +283,10 @@ CREATE TABLE `envio` (
 --
 
 INSERT INTO `envio` (`cod_envio`, `fecha`, `monto_total`, `estado`, `cod_despacho`, `estatus`, `peso_total`, `anchura`, `altura`, `descrip_contenido`, `distancia_total`, `cod_unidadmedida`, `cod_preciokilometraje`, `estatus_fragil`) VALUES
-(13, '2026-10-07 21:49:28', 78.84, 1, NULL, 'PENDIENTE', 7.00, 80.00, 10.00, 'ropa', 18.00, NULL, 6, 1),
-(15, '2026-11-30 13:15:09', 4.72, 1, NULL, 'PENDIENTE', 1.00, 2.00, 2.00, 'tapabocas', 2.00, NULL, 1, 0);
+(1, '2026-12-02 02:15:16', 87.60, 1, 1, 'EN DESPACHO', 0.20, 60.00, 100.00, '3 bolsas grandes de ropa', 20.00, NULL, 6, 0),
+(2, '2026-12-02 02:19:37', 118.00, 1, 1, 'EN DESPACHO', 0.45, 50.00, 50.00, 'caja con carpetas llenos de documentos empresarial', 50.00, NULL, 1, 0),
+(3, '2026-12-02 02:25:05', 165.20, 1, 5, 'EN DESPACHO', 34.00, 100.00, 300.00, '5 cajas de medicamentos', 70.00, NULL, 1, 1),
+(7, '2026-12-02 09:55:36', 188.34, 1, 2, 'EN DESPACHO', 80.00, 234.00, 457.00, '7 Cajas grandes de medicamentos, 3 cajas de desech', 43.00, NULL, 6, 1);
 
 -- --------------------------------------------------------
 
@@ -346,6 +344,13 @@ CREATE TABLE `gastos_despacho` (
   `estado` tinyint(4) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Volcado de datos para la tabla `gastos_despacho`
+--
+
+INSERT INTO `gastos_despacho` (`cod_gasto_despacho`, `descripcion`, `monto`, `cod_despacho`, `estado`) VALUES
+(5, 'VIATICOS  Y REPUESTOS', 45.00, 5, 1);
+
 -- --------------------------------------------------------
 
 --
@@ -366,7 +371,7 @@ INSERT INTO `marca` (`cod_marca`, `nombre`, `estado`) VALUES
 (1, 'FORD', 1),
 (2, 'FIAT', 1),
 (3, 'CHEVROLET', 1),
-(4, 'pdasd', 0),
+(4, 'TOYOTA', 1),
 (5, 'IVECO', 1);
 
 -- --------------------------------------------------------
@@ -390,8 +395,7 @@ INSERT INTO `metodo_pago` (`cod_metodo`, `nombre`, `cod_moneda`, `estado`) VALUE
 (1, 'Pago Movil', 2, 1),
 (2, 'Transferencia', 2, 1),
 (3, 'Efectivo', 1, 1),
-(4, 'Zelle', 1, 0),
-(5, 'Paypal', 1, 1);
+(4, 'Efectivo', 2, 1);
 
 -- --------------------------------------------------------
 
@@ -411,8 +415,8 @@ CREATE TABLE `modelo` (
 --
 
 INSERT INTO `modelo` (`cod_modelo`, `nombre`, `cod_marca`, `estado`) VALUES
-(4, 'DAILY', 5, 1),
-(5, 'FIORINO', 2, 1);
+(1, 'DAILY', 5, 1),
+(2, 'FIORINO', 2, 1);
 
 -- --------------------------------------------------------
 
@@ -809,15 +813,6 @@ CREATE TABLE `pago` (
   `cod_detallepago` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `pago`
---
-
-INSERT INTO `pago` (`cod_pago`, `fecha`, `hora`, `monto`, `referencia`, `estado_pago`, `cod_envio`, `estado`, `cod_detallepago`) VALUES
-(16, '2026-10-28', '00:00:00', 14.99, 2, 1, 13, 1, 16),
-(19, '2026-10-28', '00:00:00', 59.97, 5, 1, 13, 1, 19),
-(20, '2026-10-28', '00:00:00', 0.54, 6, 1, 13, 1, 20);
-
 -- --------------------------------------------------------
 
 --
@@ -835,10 +830,14 @@ CREATE TABLE `participante_envio` (
 --
 
 INSERT INTO `participante_envio` (`cod_cliente`, `cod_envio`, `rol_cliente`) VALUES
-(2, 13, 'Remitente'),
-(2, 13, 'Destinatario'),
-(3, 15, 'Remitente'),
-(7, 15, 'Destinatario');
+(8, 1, 'Remitente'),
+(2, 1, 'Destinatario'),
+(3, 2, 'Remitente'),
+(1, 2, 'Destinatario'),
+(7, 3, 'Remitente'),
+(6, 3, 'Destinatario'),
+(7, 7, 'Remitente'),
+(3, 7, 'Destinatario');
 
 -- --------------------------------------------------------
 
@@ -899,20 +898,14 @@ CREATE TABLE `ubicacion` (
 --
 
 INSERT INTO `ubicacion` (`cod_ubicacion`, `descripcion`, `cod_municipio`, `estado`) VALUES
-(7, 'una calle', 65, 1),
-(8, 'av semeruco', 1, 1),
-(9, 'dddd', 3, 1),
-(10, 'qqq', 11, 1),
-(11, 'fg', 2, 1),
-(12, 'sada', 9, 1),
-(13, 'av  guadalupe', 4, 1),
-(14, 'san patricio calle 3', 12, 1),
-(15, '33434', 1, 1),
-(16, '343434', 1, 1),
-(17, 'calle rodriguez nueva', 5, 1),
-(18, 'casa numero 3 av rojas villegas', 10, 1),
-(19, 'calle cristina ortega', 5, 1),
-(20, 'villa rosa', 47, 1);
+(1, 'Carrera 1 entre calle 12 Pueblo Nuevo', 147, 1),
+(2, 'Av. Miguel Alveiro con carrera 5', 103, 1),
+(3, 'Carretera Andres Bello con transversal 4', 17, 1),
+(4, 'Urb. Vista bella en casa nro. 5', 159, 1),
+(5, 'calle 34a con carrera 20 diagonal a la farmacia San Ignacio', 103, 1),
+(6, 'Zona industrial 4 galpon 54, av antonio ricardo arjona', 65, 1),
+(7, 'Diagonal a la carnicería Ceviche Alvaro', 103, 1),
+(8, 'Urb. Negro Primero en casa nro. 24', 222, 1);
 
 -- --------------------------------------------------------
 
@@ -931,10 +924,14 @@ CREATE TABLE `ubicaciones_envio` (
 --
 
 INSERT INTO `ubicaciones_envio` (`cod_ubicacion`, `cod_envio`, `tipo_ubicacion`) VALUES
-(13, 13, 'Despacho'),
-(14, 13, 'Destino'),
-(19, 15, 'Despacho'),
-(20, 15, 'Destino');
+(1, 1, 'Despacho'),
+(2, 1, 'Destino'),
+(3, 2, 'Despacho'),
+(4, 2, 'Destino'),
+(5, 3, 'Despacho'),
+(6, 3, 'Destino'),
+(7, 7, 'Despacho'),
+(8, 7, 'Destino');
 
 -- --------------------------------------------------------
 
@@ -980,10 +977,10 @@ CREATE TABLE `usuario` (
 --
 
 INSERT INTO `usuario` (`cod_usuario`, `nombre`, `cedula`, `password`, `cod_rol`, `estado`) VALUES
-(8, 'Yancarlos de jesus', 30353577, '$2y$10$eXfw9/DAW/3g2SmmM8n/zOKjyjWcQv99vXvypCh9C6w6fhrxKvwHe', 6, 1),
-(9, 'Maria laura', 30324703, '$2y$10$P0W3/VL0JknyaHuSIGz0H.RVB9i8VvrARx0Q0aeHdD5s9ZgydgeDS', 6, 1),
-(10, 'Jose fabrega', 30405439, '$2y$10$DJY.aZS3UCtfRMWX.7dwxu0GcR.6Q/gWdguKRmvIJyPY5mScWqrSK', 6, 1),
-(11, 'Cesar carrera', 29624981, '$2y$10$/llXY4qpmSe6DGYRIK8EIuf86Q9O/ATKFuZNDqU.O1WJYWzItC9oK', 6, 1);
+(1, 'Yancarlos de jesus', 30353577, '$2y$10$eXfw9/DAW/3g2SmmM8n/zOKjyjWcQv99vXvypCh9C6w6fhrxKvwHe', 2, 1),
+(2, 'Maria laura', 30324703, '$2y$10$P0W3/VL0JknyaHuSIGz0H.RVB9i8VvrARx0Q0aeHdD5s9ZgydgeDS', 6, 1),
+(3, 'Jose fabrega', 30405439, '$2y$10$DJY.aZS3UCtfRMWX.7dwxu0GcR.6Q/gWdguKRmvIJyPY5mScWqrSK', 6, 1),
+(4, 'Cesar carrera', 29624981, '$2y$10$/llXY4qpmSe6DGYRIK8EIuf86Q9O/ATKFuZNDqU.O1WJYWzItC9oK', 6, 1);
 
 -- --------------------------------------------------------
 
@@ -1008,8 +1005,8 @@ CREATE TABLE `vehiculo` (
 --
 
 INSERT INTO `vehiculo` (`cod_vehiculo`, `placa`, `color`, `anio`, `anchura`, `altura`, `peso_max`, `cod_modelo`, `estado`) VALUES
-(13, '21XBAS', 'Blanco', 1964, 7, 6, 3000.00, 4, 1),
-(14, '18ZKAN', 'Blanco', 2008, 3, 2, 1000.00, 5, 1);
+(1, '21XBAS', 'Blanco', 1964, 6, 3, 700.00, 1, 1),
+(2, '18ZKAN', 'Blanco', 2008, 3, 7, 1200.00, 2, 1);
 
 --
 -- Índices para tablas volcadas
@@ -1200,7 +1197,7 @@ ALTER TABLE `banco`
 -- AUTO_INCREMENT de la tabla `cambio_moneda`
 --
 ALTER TABLE `cambio_moneda`
-  MODIFY `cod_cambio` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `cod_cambio` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT de la tabla `cargo`
@@ -1212,7 +1209,7 @@ ALTER TABLE `cargo`
 -- AUTO_INCREMENT de la tabla `cliente`
 --
 ALTER TABLE `cliente`
-  MODIFY `cod_cliente` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `cod_cliente` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT de la tabla `cuenta_banco`
@@ -1224,7 +1221,7 @@ ALTER TABLE `cuenta_banco`
 -- AUTO_INCREMENT de la tabla `despacho`
 --
 ALTER TABLE `despacho`
-  MODIFY `cod_despacho` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `cod_despacho` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT de la tabla `detalle_pago`
@@ -1242,7 +1239,7 @@ ALTER TABLE `empleado`
 -- AUTO_INCREMENT de la tabla `envio`
 --
 ALTER TABLE `envio`
-  MODIFY `cod_envio` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `cod_envio` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT de la tabla `estado`
@@ -1254,7 +1251,7 @@ ALTER TABLE `estado`
 -- AUTO_INCREMENT de la tabla `gastos_despacho`
 --
 ALTER TABLE `gastos_despacho`
-  MODIFY `cod_gasto_despacho` int(15) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `cod_gasto_despacho` int(15) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT de la tabla `marca`
@@ -1266,7 +1263,7 @@ ALTER TABLE `marca`
 -- AUTO_INCREMENT de la tabla `metodo_pago`
 --
 ALTER TABLE `metodo_pago`
-  MODIFY `cod_metodo` int(1) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `cod_metodo` int(1) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT de la tabla `modelo`
@@ -1284,7 +1281,7 @@ ALTER TABLE `moneda`
 -- AUTO_INCREMENT de la tabla `municipio`
 --
 ALTER TABLE `municipio`
-  MODIFY `cod_municipio` int(3) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=342;
+  MODIFY `cod_municipio` int(3) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=336;
 
 --
 -- AUTO_INCREMENT de la tabla `pago`
@@ -1308,7 +1305,7 @@ ALTER TABLE `rol`
 -- AUTO_INCREMENT de la tabla `ubicacion`
 --
 ALTER TABLE `ubicacion`
-  MODIFY `cod_ubicacion` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `cod_ubicacion` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT de la tabla `unidad_medida`
@@ -1326,7 +1323,7 @@ ALTER TABLE `usuario`
 -- AUTO_INCREMENT de la tabla `vehiculo`
 --
 ALTER TABLE `vehiculo`
-  MODIFY `cod_vehiculo` int(2) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `cod_vehiculo` int(2) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- Restricciones para tablas volcadas

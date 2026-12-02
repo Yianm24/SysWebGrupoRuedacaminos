@@ -21,16 +21,19 @@ class Marca extends Conexion
         parent::__construct();
     }
 
-    public function verificarMarcaDuplicada($nombre, $cod_marca = null)
+    private function verificarMarcaDuplicada($nombre, $cod_marca = null)
     {
         if ($cod_marca === null) {
-            $sentencia = "SELECT COUNT(*) FROM marca WHERE nombre = ? AND estado = 1;";
+            $sentencia = "SELECT COUNT(*) FROM marca WHERE nombre =  AND estado = 1;";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $nombre);
         } else {
             $sentencia = "SELECT COUNT(*) FROM marca WHERE nombre = ? AND cod_marca != ? AND estado = 1;";
+            $count = $this->conexion->prepare($sentencia);
+            $count->bindValue(1, $nombre);
+            $count->bindValue(2, $cod_marca);
         }
-        $count = $this->conexion->prepare($sentencia);
-        $count->bindValue(1, $nombre);
-        $count->bindValue(2, $cod_marca);
+
         $count->execute();
         return $count->fetchColumn() > 0;
     }
@@ -45,6 +48,9 @@ class Marca extends Conexion
             if (!is_bool($evaluacionDatos)) {
                 return $evaluacionDatos;
             } else {
+                if ($this->verificarMarcaDuplicada(strtoupper($datosLimpiados[0]))) {
+                    return json_encode(['status' => 'exists', 'message' => 'La marca ya existe.']);
+                }
                 $this->nombre = strtoupper($datosLimpiados[0]);
                 $this->estado = 1;
             }
@@ -104,6 +110,9 @@ class Marca extends Conexion
             if (!is_bool($evaluacionDatos)) {
                 return $evaluacionDatos;
             } else {
+                if ($this->verificarMarcaDuplicada(strtoupper($datosLimpiados[1]), $datosLimpiados[0])) {
+                    return json_encode(['status' => 'exists', 'message' => 'La marca ya existe.']);
+                }
                 $this->cod_marca = $datosLimpiados[0];
                 $this->nombre = strtoupper($datosLimpiados[1]);
             }
@@ -135,7 +144,7 @@ class Marca extends Conexion
                 return $evaluacionDatos;
             } else {
                 $this->cod_marca = $datosLimpiados[0];
-            } 
+            }
         }
         return $this->eliminarMarca();
     }

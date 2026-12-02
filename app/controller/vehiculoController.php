@@ -18,7 +18,7 @@ switch ($solicitud) {
             exit();
         } */
         $datosAjax = json_decode(json_encode($_POST['datos']), true);
-        $patronesAUsar = ['formato-placa', 'solo-letras', 'numeros-cuatro', 'numeros-decimales-rango', 'numeros-decimales-rango', 'numeros-decimales-rango', 'solo-numeros'];
+        $patronesAUsar = ['formato-placa', 'solo-letras', 'numeros-cuatro', 'numeros-decimales-rango', 'numeros-decimales-rango', 'numeros-decimales', 'solo-numeros'];
         $resultado = $vehiculo->regDatosVehiculo([$datosAjax['placa'], $datosAjax['color'], $datosAjax['anio'], $datosAjax['anchura'], $datosAjax['altura'], $datosAjax['peso_max'], $datosAjax['modelo']], $patronesAUsar);
         echo $resultado;
         exit();

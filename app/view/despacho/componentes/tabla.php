@@ -9,7 +9,9 @@
                     <th class="text-center">CHOFER</th>
                     <th class="text-center">VEHICULO</th>
                     <th class="text-center">ESTATUS</th>
-                    <th class="text-center">ACCIONES</th>
+                    <?php if ($_SESSION['usuario']['rol'] == '6'): ?>
+                        <th class="text-start pe-4">ACCIONES</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>

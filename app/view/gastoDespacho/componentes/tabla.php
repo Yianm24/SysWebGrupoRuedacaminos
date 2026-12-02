@@ -5,8 +5,10 @@
                 <tr>
                     <th class="ps-4 text-center">CÓD. DESPACHO</th>
                     <th class="text-start">DESCRIPCIÓN</th>
-                    <th class="text-end">MONTO</th>
-                    <th class="text-center pe-4">ACCIONES</th>
+                    <th class="text-center">MONTO</th>
+                    <?php if ($_SESSION['usuario']['rol'] == '6'): ?>
+                        <th class="text-start pe-4">ACCIONES</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -17,7 +19,9 @@
                         <?= $sinDespacho ? '' : 'DCH-' ?><?= htmlspecialchars($dato['despacho_texto']) ?>
                     </td>
                     <td class="text-start fw-bold text-secondary"><?= htmlspecialchars($dato['descripcion']) ?></td>
-                    <td class="text-end fw-bold text-secondary"><?= number_format((float)$dato['monto'], 2, '.', ',') ?></td>
+                    <td class="text-center fw-bold text-secondary"><?= number_format((float)$dato['monto'], 2, '.', ',') ?></td>
+                    <?php if ($_SESSION['usuario']['rol'] == '6'): ?>
+                    
                     <td class="text-center pe-4">
                         <button type="button" class="btn btn-link text-secondary p-0 m-0 align-baseline" title="Actualizar"
                             data-bs-toggle="modal"
@@ -35,6 +39,7 @@
                             <i class="bi bi-trash"></i>
                         </a>
                     </td>
+                    <?php endif; ?>
                 </tr>
                 <?php endforeach; ?>
             </tbody>

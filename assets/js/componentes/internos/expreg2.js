@@ -77,34 +77,6 @@ $(document).ready(function () {
         }
     });
 
-
-    //Formatear valores a miles y decimales
-    /* $('.valores-monetarios').on('input', function() {
-        let input = $(this);
-        let val = input.val();
-        
-        //validar ingreso de datos . y ,
-        val = val.replace(/[^0-9,]/g, '');
-        let partes = val.split(',');
-        if (partes.length > 2) {
-            val = partes[0] + ',' + partes.slice(1).join('');
-            partes = val.split(',');
-        }
-        
-        //decimales después de la coma permitidos
-        if (partes[1] && partes[1].length > 2) {
-            val = partes[0] + ',' + partes[1].substring(0, 2);
-            partes = val.split(',');
-        }
-        
-        //Agregar puntos de miles automáticamente
-        if (partes[0].length > 0) {
-            partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-        }
-        input.val(partes.join(','));
-    }); */
-
-    //Validar el estado completo con bootstrap (is-valid / is-invalid)
     function evaluarInput(input) {
         const valor = input.val().trim();
         const mensajeError = input.siblings('.mensaje-error');

@@ -1,3 +1,4 @@
+<?php use App\Config\Permisos; ?>
 <!DOCTYPE html>
 <html lang="es">
 
@@ -18,8 +19,8 @@
     <body>
 
         <?php
-        //Obtener la URL actual para resaltar el enlace activo en el menú lateral
         $current_url = (isset($_GET['url']) && !empty($_GET['url'])) ? $_GET['url'] : 'dashboard';
+        $rol_actual = $_SESSION['usuario']['rol'] ?? 0;
         ?>
         <div class="d-flex" id="wrapper">
             <!-- Sidebar -->
@@ -30,52 +31,75 @@
 
                 <div class="list-group list-group-flush mt-2">
 
-                    <a href="?url=dashboard" class="list-group-item list-group-item-action <?= $current_url == 'dashboard' ? 'active' : '' ?>">
-                        <i class="bi bi-speedometer2 me-2"></i> Dashboard
-                    </a>
+                    <?php if (Permisos::tieneAcceso('dashboard', $rol_actual)): ?>
+                        <a href="?url=dashboard" class="list-group-item list-group-item-action <?= $current_url == 'dashboard' ? 'active' : '' ?>">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    <?php endif; ?>
 
-                    <a href="?url=cliente" class="list-group-item list-group-item-action <?= $current_url == 'cliente' ? 'active' : '' ?>">
-                        <i class="bi bi-people-fill me-2"></i> Cliente
-                    </a>
+                    <?php if (Permisos::tieneAcceso('cliente', $rol_actual)): ?>
+                        <a href="?url=cliente" class="list-group-item list-group-item-action <?= $current_url == 'cliente' ? 'active' : '' ?>">
+                            <i class="bi bi-people-fill me-2"></i> Cliente
+                        </a>
+                    <?php endif; ?>
 
-                    <a href="?url=envio" class="list-group-item list-group-item-action <?= $current_url == 'envio' ? 'active' : '' ?>">
-                        <i class="bi bi-box-seam me-2"></i> Envío
-                    </a>
+                    <?php if (Permisos::tieneAcceso('envio', $rol_actual)): ?>
+                        <a href="?url=envio" class="list-group-item list-group-item-action <?= $current_url == 'envio' ? 'active' : '' ?>">
+                            <i class="bi bi-box-seam me-2"></i> Envío
+                        </a>
+                    <?php endif; ?>
 
-                    <a href="?url=pago" class="list-group-item list-group-item-action <?= $current_url == 'pago' ? 'active' : '' ?>">
-                        <i class="bi bi-wallet2 me-2"></i> Pago
-                    </a>
+                    <?php if (Permisos::tieneAcceso('pago', $rol_actual)): ?>
+                        <a href="?url=pago" class="list-group-item list-group-item-action <?= $current_url == 'pago' ? 'active' : '' ?>">
+                            <i class="bi bi-wallet2 me-2"></i> Pago
+                        </a>
+                    <?php endif; ?>
 
-                    <a href="?url=despacho" class="list-group-item list-group-item-action <?= $current_url == 'despacho' ? 'active' : '' ?>">
-                        <i class="bi bi-boxes me-2"></i> Despacho
-                    </a>
+                    <?php if (Permisos::tieneAcceso('despacho', $rol_actual)): ?>
+                        <a href="?url=despacho" class="list-group-item list-group-item-action <?= $current_url == 'despacho' ? 'active' : '' ?>">
+                            <i class="bi bi-boxes me-2"></i> Despacho
+                        </a>
+                    <?php endif; ?>
 
-                    <a href="?url=gastodespacho" class="list-group-item list-group-item-action <?= $current_url == 'gastodespacho' ? 'active' : '' ?>">
-                        <i class="bi bi-coin me-2"></i> Gasto Despacho
-                    </a>
-                    <?php if ($_SESSION['usuario']['rol'] == '6'): ?>
-                    <a href="?url=reporte" class="list-group-item list-group-item-action <?= $current_url == 'reporte' ? 'active' : '' ?>">
-                        <i class="bi bi-file-earmark-bar-graph me-2"></i> Reporte
-                    </a>
-                    
+                    <?php if (Permisos::tieneAcceso('gastodespacho', $rol_actual)): ?>
+                        <a href="?url=gastodespacho" class="list-group-item list-group-item-action <?= $current_url == 'gastodespacho' ? 'active' : '' ?>">
+                            <i class="bi bi-coin me-2"></i> Gasto Despacho
+                        </a>
+                    <?php endif; ?>
+
+                    <?php if (Permisos::tieneAcceso('reporte', $rol_actual)): ?>
+                        <a href="?url=reporte" class="list-group-item list-group-item-action <?= $current_url == 'reporte' ? 'active' : '' ?>">
+                            <i class="bi bi-file-earmark-bar-graph me-2"></i> Reporte
+                        </a>
+                    <?php endif; ?>
+
+                    <?php if (Permisos::tieneAcceso('empleado', $rol_actual)): ?>
                         <a href="?url=empleado" class="list-group-item list-group-item-action <?= $current_url == 'empleado' ? 'active' : '' ?>">
                             <i class="bi bi-person-fill me-2"></i> Empleado
                         </a>
+                    <?php endif; ?>
 
+                    <?php if (Permisos::tieneAcceso('vehiculo', $rol_actual)): ?>
                         <a href="?url=vehiculo" class="list-group-item list-group-item-action <?= $current_url == 'vehiculo' ? 'active' : '' ?>">
                             <i class="bi bi-truck me-2"></i> Vehículo
                         </a>
+                    <?php endif; ?>
 
+                    <?php if (Permisos::tieneAcceso('cambiomoneda', $rol_actual)): ?>
                         <a href="?url=cambiomoneda" class="list-group-item list-group-item-action <?= $current_url == 'cambiomoneda' ? 'active' : '' ?>">
                             <i class="bi bi-currency-exchange me-2"></i> Cambio Moneda
                         </a>
+                    <?php endif; ?>
 
+                    <?php if (Permisos::tieneAcceso('usuario', $rol_actual)): ?>
                         <a href="?url=usuario" class="list-group-item list-group-item-action <?= $current_url == 'usuario' ? 'active' : '' ?>">
                             <i class="bi bi-person-fill me-2"></i> Usuario
                         </a>
+                    <?php endif; ?>
 
-
-                        <div class=" dropdown-center">
+                    <!-- Menú desplegable de Configuración (solo visible para Administrador) -->
+                    <?php if ((int)$rol_actual === Permisos::ROL_ADMINISTRADOR): ?>
+                        <div class="dropdown-center">
                             <button type="button" class="btn list-group-item dropdown-toggle text-start w-100" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bi bi-gear-fill me-2"></i> Configuración
                             </button>
@@ -101,12 +125,9 @@
                                         <i class="bi bi-geo-alt me-2"></i> Municipio
                                     </a>
                                 </li>
+                                <li><hr class="dropdown-divider"></li>
                                 <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li>
-
-                                    <a href="?url=cargo" class="dropdown-item  list-group-item list-group-item-action <?= $current_url == 'cargo' ? 'active' : '' ?>">
+                                    <a href="?url=cargo" class="dropdown-item list-group-item list-group-item-action <?= $current_url == 'cargo' ? 'active' : '' ?>">
                                         <i class="bi bi-person-vcard me-2"></i> Cargo
                                     </a>
                                 </li>
@@ -115,9 +136,7 @@
                                         <i class="bi bi-person-badge me-2"></i> Rol
                                     </a>
                                 </li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
+                                <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <a href="?url=marca" class="dropdown-item list-group-item list-group-item-action <?= $current_url == 'marca' ? 'active' : '' ?>">
                                         <i class="bi bi-ev-front me-2"></i> Marca
@@ -125,12 +144,10 @@
                                 </li>
                                 <li>
                                     <a href="?url=modelo" class="dropdown-item list-group-item list-group-item-action <?= $current_url == 'modelo' ? 'active' : '' ?>">
-                                        <i class="bi bi-car-front me-2"></i>Modelo
+                                        <i class="bi bi-car-front me-2"></i> Modelo
                                     </a>
                                 </li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
+                                <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <a href="?url=metodopago" class="dropdown-item list-group-item list-group-item-action <?= $current_url == 'metodopago' ? 'active' : '' ?>">
                                         <i class="bi bi-credit-card me-2"></i> Método de Pago
@@ -142,7 +159,6 @@
                                     </a>
                                 </li>
                                 <li>
-
                                     <a href="?url=banco" class="dropdown-item list-group-item list-group-item-action <?= $current_url == 'banco' ? 'active' : '' ?>">
                                         <i class="bi bi-bank me-2"></i> Banco
                                     </a>
@@ -152,14 +168,10 @@
                                         <i class="bi bi-cash-coin me-2"></i> Cuenta
                                     </a>
                                 </li>
-
                             </ul>
                         </div>
-                    <?php else: ?>
-                        <a href="?url=cambiomoneda" class="list-group-item list-group-item-action <?= $current_url == 'cambiomoneda' ? 'active' : '' ?>">
-                            <i class="bi bi-currency-exchange me-2"></i> Cambio Moneda
-                        </a>
                     <?php endif; ?>
+
                 </div>
             </div>
             <!-- /#sidebar-wrapper -->
